@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-METAINFO = ROOT / "packaging" / "io.github.yumiaura.myCat.metainfo.xml"
+METAINFO = ROOT / "packaging" / "io.github.batata4you.myCat.metainfo.xml"
 
 
 def test_newest_release_is_the_package_version():
@@ -24,4 +24,4 @@ def test_newest_release_is_the_package_version():
 
 
 def test_component_id_matches_the_file_name():
-    assert ET.parse(METAINFO).getroot().findtext("id") == "io.github.yumiaura.myCat"
+    assert ET.parse(METAINFO).getroot().findtext("id") == "io.github.batata4you.myCat"

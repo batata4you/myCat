@@ -38,21 +38,21 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-RELEASE_DOWNLOAD = "https://github.com/yumiaura/myCat/releases/download/"
-RELEASES_PAGE = "https://github.com/yumiaura/myCat/releases/latest"
+RELEASE_DOWNLOAD = "https://github.com/batata4you/myCat/releases/download/"
+RELEASES_PAGE = "https://github.com/batata4you/myCat/releases/latest"
 
 # Windows CreateProcess flag: run the update swapper with a hidden console so no
 # black window flashes up (and none lingers if the swap stalls).
 CREATE_NO_WINDOW = 0x08000000
 
 # myCat's Flatpak app id, which flatpak exports as FLATPAK_ID inside it.
-FLATPAK_APP_ID = "io.github.yumiaura.myCat"
+FLATPAK_APP_ID = "io.github.batata4you.myCat"
 
 # myCat's WinGet package id. A portable install lives in a folder named
 # "<id>_<source>" under ...\WinGet\Packages, and its uninstall entry is a key
 # with that same name; the source part differs between sources, so only the
 # "<id>_" prefix is matched.
-WINGET_PACKAGE_ID = "yumiaura.myCat"
+WINGET_PACKAGE_ID = "batata4you.myCat"
 WINGET_UPGRADE = f"winget upgrade --id {WINGET_PACKAGE_ID} --exact"
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
 
@@ -271,7 +271,7 @@ def runs_from_appimage(environ=None, executable=None) -> bool:
 
 def is_winget_package_path(exe: str) -> bool:
     """Whether the Windows path ``exe`` sits in a WinGet portable package folder:
-    ``...\\WinGet\\Packages\\yumiaura.myCat_<source>\\...``, as under
+    ``...\\WinGet\\Packages\\batata4you.myCat_<source>\\...``, as under
     ``%LOCALAPPDATA%\\Microsoft\\WinGet`` or ``%ProgramFiles%\\WinGet``. Pure
     path logic (ntpath), so it is testable with Windows paths anywhere."""
     drive, rest = ntpath.splitdrive(ntpath.normcase(exe))

@@ -67,7 +67,7 @@ def test_asset_names():
     assert updater.asset_name("winget") == ""
 
 
-# Trimmed from the real api.github.com/repos/yumiaura/myCat/releases/latest
+# Trimmed from the real api.github.com/repos/batata4you/myCat/releases/latest
 # response for 0.1.37 (no network in tests). It keeps the look-alikes: the
 # AppImage's .zsync and the legacy mycat-x86_64.AppImage duplicate.
 RELEASE_0_1_37 = json.loads(
@@ -79,27 +79,27 @@ RELEASE_0_1_37 = json.loads(
   "assets": [
     {"name": "mycat-linux-amd64.deb", "state": "uploaded", "size": 93628574,
      "digest": "sha256:5f7637c90ce7b5c48bdf65497922273cb839dc9ec3f59341df30610c4e0abf97",
-     "browser_download_url": "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-linux-amd64.deb"},
+     "browser_download_url": "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-linux-amd64.deb"},
     {"name": "mycat-linux-x86_64.AppImage", "state": "uploaded", "size": 95009272,
      "digest": "sha256:d8dede5e0fdf869ba8921f895fe8a474dc76addb996247084b2c621105d8f76f",
      "browser_download_url":
-       "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-linux-x86_64.AppImage"},
+       "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-linux-x86_64.AppImage"},
     {"name": "mycat-linux-x86_64.AppImage.zsync", "state": "uploaded", "size": 324969,
      "digest": "sha256:fa730a1406ca27d217526b446fc263df01aa360bc89bc6b6d8bc800628be46fc",
      "browser_download_url":
-       "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-linux-x86_64.AppImage.zsync"},
+       "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-linux-x86_64.AppImage.zsync"},
     {"name": "mycat-macos-arm64.zip", "state": "uploaded", "size": 48228511,
      "digest": "sha256:c3a6e91e6b1876d78e4c825cde6fb2bf556be4a0a1c7a205b66bd07ac63e3c0c",
-     "browser_download_url": "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-macos-arm64.zip"},
+     "browser_download_url": "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-macos-arm64.zip"},
     {"name": "mycat-macos-x64.zip", "state": "uploaded", "size": 52406772,
      "digest": "sha256:cebe80bfaf30d1c5d92499f3b14cf8f126141e2cd2442447325c3b6efcbbb562",
-     "browser_download_url": "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-macos-x64.zip"},
+     "browser_download_url": "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-macos-x64.zip"},
     {"name": "mycat-windows-x64.exe", "state": "uploaded", "size": 61530582,
      "digest": "sha256:995546da86b5e0d94b08713511b5b3551ecd249cf1b27baf234b18ac26e5abf4",
-     "browser_download_url": "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-windows-x64.exe"},
+     "browser_download_url": "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-windows-x64.exe"},
     {"name": "mycat-x86_64.AppImage", "state": "uploaded", "size": 95009272,
      "digest": "sha256:d8dede5e0fdf869ba8921f895fe8a474dc76addb996247084b2c621105d8f76f",
-     "browser_download_url": "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-x86_64.AppImage"}
+     "browser_download_url": "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-x86_64.AppImage"}
   ]
 }
 """
@@ -136,7 +136,7 @@ def test_release_asset_picks_versioned_url_and_digest():
     asset = updater.release_asset(RELEASE_0_1_37, "mycat-windows-x64.exe")
     assert asset == {
         "name": "mycat-windows-x64.exe",
-        "url": "https://github.com/yumiaura/myCat/releases/download/0.1.37/mycat-windows-x64.exe",
+        "url": "https://github.com/batata4you/myCat/releases/download/0.1.37/mycat-windows-x64.exe",
         "sha256": WINDOWS_SHA256,
     }
     for name in ("mycat-macos-arm64.zip", "mycat-macos-x64.zip"):
@@ -180,7 +180,7 @@ def test_release_asset_only_from_this_repos_download_url():
     elsewhere = release_with(name, browser_download_url=f"https://example.com/0.1.37/{name}")
     assert updater.release_asset(elsewhere, name) is None
     latest = release_with(
-        name, browser_download_url=f"https://github.com/yumiaura/myCat/releases/latest/download/{name}"
+        name, browser_download_url=f"https://github.com/batata4you/myCat/releases/latest/download/{name}"
     )
     assert updater.release_asset(latest, name) is None
 
@@ -348,10 +348,10 @@ def test_snap_update_messages_are_in_every_catalog():
 
 def test_install_kind_is_flatpak_inside_a_flatpak(monkeypatch):
     # A Flatpak runs the package unfrozen; FLATPAK_ID is what tells it apart from pip.
-    monkeypatch.setenv("FLATPAK_ID", "io.github.yumiaura.myCat")
+    monkeypatch.setenv("FLATPAK_ID", "io.github.batata4you.myCat")
     assert updater.install_kind() == "flatpak"
     assert not updater.can_self_update("flatpak")
-    assert updater.update_hint("flatpak") == "flatpak update io.github.yumiaura.myCat"
+    assert updater.update_hint("flatpak") == "flatpak update io.github.batata4you.myCat"
 
 
 def test_install_kind_ignores_another_apps_flatpak(monkeypatch):
@@ -419,7 +419,7 @@ def test_download_hashes_only_the_final_attempt(tmp_path, monkeypatch):
 
 USER_WINGET_EXE = (
     r"C:\Users\anna maria\AppData\Local\Microsoft\WinGet\Packages"
-    r"\yumiaura.myCat_Microsoft.Winget.Source_8wekyb3d8bbwe\mycat-windows-x64.exe"
+    r"\batata4you.myCat_Microsoft.Winget.Source_8wekyb3d8bbwe\mycat-windows-x64.exe"
 )
 LOCATION_EXE = r"D:\Tools\myCat\mycat-windows-x64.exe"
 
@@ -477,7 +477,7 @@ def fake_winreg(hives, opened=None):
 
 def winget_entry(**overrides):
     entry = {
-        "WinGetPackageIdentifier": "yumiaura.myCat",
+        "WinGetPackageIdentifier": "batata4you.myCat",
         "WinGetInstallerType": "portable",
         "TargetFullPath": LOCATION_EXE,
         "InstallLocation": r"D:\Tools\myCat",
@@ -500,10 +500,10 @@ def windows_build(monkeypatch, exe):
     "exe",
     [
         USER_WINGET_EXE,
-        r"C:\Program Files\WinGet\Packages\yumiaura.myCat_Microsoft.Winget.Source_8wekyb3d8bbwe\mycat.exe",
-        r"c:\users\a\appdata\local\microsoft\winget\packages\YUMIAURA.MYCAT_msstore\mycat.exe",
-        r"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\yumiaura.myCat_local\bin\mycat.exe",
-        "C:/Users/a/AppData/Local/Microsoft/WinGet/Packages/yumiaura.myCat_x/mycat.exe",
+        r"C:\Program Files\WinGet\Packages\batata4you.myCat_Microsoft.Winget.Source_8wekyb3d8bbwe\mycat.exe",
+        r"c:\users\a\appdata\local\microsoft\winget\packages\BATATA4YOU.MYCAT_msstore\mycat.exe",
+        r"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\batata4you.myCat_local\bin\mycat.exe",
+        "C:/Users/a/AppData/Local/Microsoft/WinGet/Packages/batata4you.myCat_x/mycat.exe",
     ],
 )
 def test_winget_package_paths_are_recognised(exe):
@@ -515,17 +515,17 @@ def test_winget_package_paths_are_recognised(exe):
     "exe",
     [
         r"C:\Users\anna maria\Downloads\mycat-windows-x64.exe",
-        r"C:\Tools\yumiaura.myCat_copy\mycat.exe",
-        r"C:\Tools\Packages\yumiaura.myCat_x\mycat.exe",
-        r"C:\WinGet\Other\Packages\yumiaura.myCat_x\mycat.exe",
-        r"C:\WinGet\Packages\yumiaura.myCatalog_x\mycat.exe",
-        r"C:\WinGet\Packages\yumiaura.myCat\mycat.exe",
-        r"C:\WinGet\Packages\yumiaura.myCat_x.exe",
+        r"C:\Tools\batata4you.myCat_copy\mycat.exe",
+        r"C:\Tools\Packages\batata4you.myCat_x\mycat.exe",
+        r"C:\WinGet\Other\Packages\batata4you.myCat_x\mycat.exe",
+        r"C:\WinGet\Packages\batata4you.myCatalog_x\mycat.exe",
+        r"C:\WinGet\Packages\batata4you.myCat\mycat.exe",
+        r"C:\WinGet\Packages\batata4you.myCat_x.exe",
         "",
     ],
 )
 def test_look_alike_paths_are_not_winget(exe):
-    # Only a yumiaura.myCat_* folder directly in WinGet\Packages counts, and the
+    # Only a batata4you.myCat_* folder directly in WinGet\Packages counts, and the
     # exe's own file name never does.
     assert not updater.is_winget_package_path(exe)
 
@@ -555,7 +555,7 @@ def test_install_kind_is_winget_for_a_location_install(monkeypatch, hive):
     # `winget install --location D:\Tools\myCat` leaves no Packages folder, only
     # the uninstall entry, under HKCU (user scope) or HKLM (machine scope).
     hives = {"HKCU": {"Some.Other_App": {}}, "HKLM": {}}
-    hives[hive]["yumiaura.myCat_Microsoft.Winget.Source_8wekyb3d8bbwe"] = winget_entry()
+    hives[hive]["batata4you.myCat_Microsoft.Winget.Source_8wekyb3d8bbwe"] = winget_entry()
     opened = []
     monkeypatch.setitem(sys.modules, "winreg", fake_winreg(hives, opened))
     windows_build(monkeypatch, LOCATION_EXE)
@@ -571,7 +571,7 @@ def test_install_kind_is_winget_for_a_location_install(monkeypatch, hive):
     ],
 )
 def test_registry_matches_the_target_or_the_install_location(monkeypatch, entry):
-    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"yumiaura.myCat_local": entry}}))
+    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"batata4you.myCat_local": entry}}))
     assert updater.winget_registry_lists(LOCATION_EXE)
 
 
@@ -579,7 +579,7 @@ def test_registry_matches_a_location_install_behind_a_junction(monkeypatch):
     # `--location D:\Tools\myCat` where D:\Tools is a junction to E:\Apps (or D:
     # a subst drive): WinGet records the D: path, realpath gives the E: one.
     resolved = r"E:\Apps\myCat\mycat-windows-x64.exe"
-    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"yumiaura.myCat_local": winget_entry()}}))
+    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"batata4you.myCat_local": winget_entry()}}))
     windows_build(monkeypatch, LOCATION_EXE)
     monkeypatch.setattr(updater.os.path, "realpath", lambda path: resolved if path == LOCATION_EXE else path)
     assert updater.install_kind() == "winget"
@@ -589,7 +589,7 @@ def test_registry_matches_a_location_install_behind_a_junction(monkeypatch):
     assert updater.install_kind() == "winget"
 
     location_only = winget_entry(TargetFullPath="", InstallLocation=r"D:\Tools\myCat")
-    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"yumiaura.myCat_local": location_only}}))
+    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"batata4you.myCat_local": location_only}}))
     monkeypatch.setattr(
         updater.os.path, "realpath", lambda path: r"E:\Apps\myCat" if path == r"D:\Tools\myCat" else path
     )
@@ -606,7 +606,7 @@ def test_registry_matches_a_location_install_behind_a_junction(monkeypatch):
     ],
 )
 def test_registry_entries_that_are_not_this_winget_install(monkeypatch, entry):
-    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"yumiaura.myCat_local": entry}, "HKLM": {}}))
+    monkeypatch.setitem(sys.modules, "winreg", fake_winreg({"HKCU": {"batata4you.myCat_local": entry}, "HKLM": {}}))
     windows_build(monkeypatch, LOCATION_EXE)
     assert updater.install_kind() == "windows"
 
@@ -641,7 +641,7 @@ def test_registry_errors_fall_back_to_the_path_test(monkeypatch):
 def test_winget_is_told_to_upgrade_not_self_updated():
     # Swapping the exe breaks WinGet's hash check on the next upgrade/uninstall.
     assert not updater.can_self_update("winget")
-    assert updater.update_hint("winget") == "winget upgrade --id yumiaura.myCat --exact"
+    assert updater.update_hint("winget") == "winget upgrade --id batata4you.myCat --exact"
     assert updater.asset_name("winget") == ""
     with pytest.raises(ValueError):
         updater.apply_and_relaunch("winget", "unused")

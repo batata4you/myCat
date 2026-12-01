@@ -61,7 +61,7 @@ jobs:
         if: steps.release.outputs.ready == 'true'
         uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54
         with:
-          identifier: yumiaura.myCat
+          identifier: batata4you.myCat
           installers-regex: '^mycat-windows-x64\.exe$'
           release-tag: ${{ inputs.tag }}
           token: ${{ secrets.WINGET_TOKEN }}

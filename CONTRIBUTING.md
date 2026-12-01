@@ -93,7 +93,7 @@ it.
 ## 🛠 Working on the code
 
 ```bash
-git clone https://github.com/yumiaura/mycat.git
+git clone https://github.com/batata4you/mycat.git
 cd mycat
 pip install -e .          # add [calendar] for ICS reminders, [secure] for the OS keyring
 ./run.sh                  # or: mycat / python -m mycat

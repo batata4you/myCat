@@ -1,11 +1,11 @@
-[EN](https://github.com/yumiaura/myCat/blob/main/README.md) | [RU](https://github.com/yumiaura/myCat/blob/main/docs/README_RU.md) | [CN](https://github.com/yumiaura/myCat/blob/main/docs/README_CN.md) | [ID](https://github.com/yumiaura/myCat/blob/main/docs/README_ID.md) | KO
+[EN](https://github.com/batata4you/myCat/blob/main/README.md) | [RU](https://github.com/batata4you/myCat/blob/main/docs/README_RU.md) | [CN](https://github.com/batata4you/myCat/blob/main/docs/README_CN.md) | [ID](https://github.com/batata4you/myCat/blob/main/docs/README_ID.md) | KO
 
 ## 데스크탑 고양이: QT 오버레이 🐱
 
-[<img src="https://raw.githubusercontent.com/yumiaura/myCat/refs/heads/main/docs/cat.gif" width="164" alt="cat.gif"/>](https://github.com/yumiaura)
+[<img src="https://raw.githubusercontent.com/batata4you/myCat/refs/heads/main/docs/cat.gif" width="164" alt="cat.gif"/>](https://github.com/batata4you)
 
 <p class="badges">
-  <a href="https://github.com/yumiaura/myCat/releases/latest"><img src="https://img.shields.io/github/v/release/yumiaura/myCat?label=download&color=blue" alt="Latest release"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest"><img src="https://img.shields.io/github/v/release/batata4you/myCat?label=download&color=blue" alt="Latest release"></a>
   <img src="https://img.shields.io/pypi/pyversions/mycat?color=brightgreen" alt="Python Versions">
   <a href="https://pypi.org/project/mycat/"><img src="https://img.shields.io/pypi/v/mycat?color=brightgreen" alt="PyPI Version"></a>
   <a href="https://pypi.org/project/mycat/"><img src="https://img.shields.io/pepy/dt/mycat?label=pypi%20%7C%20downloads&color=brightgreen" alt="Pepy Total Downloads"/></a>
@@ -14,7 +14,7 @@
 귀여운 작은 애니메이션 고양이 🐈 를 데스크탑용으로 만들었습니다.<br>
 가볍고 테두리 없는 Python + Qt 앱으로, 마우스로 쉽게 드래그해서 옮길 수 있어요.<br>
 처음에는 정지된 첫 프레임을 5초간 보여준 뒤, GIF 애니메이션을 한 번 재생하고 다시 정지 프레임으로 돌아갑니다.<br>
-마음에 드신다면 다음엔 [AnimeGirl](https://github.com/yumiaura/mycat/discussions/1) 버전도 공개할지도 몰라요~ 😉<br>
+마음에 드신다면 다음엔 [AnimeGirl](https://github.com/batata4you/mycat/discussions/1) 버전도 공개할지도 몰라요~ 😉<br>
 
 <img width="640" height="360" alt="image" src="https://github.com/user-attachments/assets/332494c9-8e39-4774-a85c-808839229106" />
 
@@ -49,16 +49,16 @@
 
 ### Homebrew (macOS)
 
-[yumiaura tap](https://github.com/yumiaura/homebrew-tap)에서 설치하세요:
+[batata4you tap](https://github.com/batata4you/homebrew-tap)에서 설치하세요:
 
 ```bash
-brew install --cask yumiaura/tap/mycat
+brew install --cask batata4you/tap/mycat
 ```
 
 또는 먼저 tap을 추가한 다음 앱을 설치하세요:
 
 ```bash
-brew tap yumiaura/tap
+brew tap batata4you/tap
 brew install --cask mycat
 ```
 
@@ -79,15 +79,15 @@ brew uninstall --cask mycat
 사용 중인 OS에 맞는 빌드를 받으세요 - 각 버튼은 **최신 릴리스**를 다운로드합니다:
 
 <p>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-windows-x64.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0wIDMuNDQ5IDkuNzUgMi4xdjkuNDUxSDB6TTEwLjk0OSAxLjk0OSAyNCAwdjExLjRIMTAuOTQ5ek0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OXpNMTAuOTQ5IDEyLjZIMjRWMjRsLTEyLjktMS44MDF6Ii8%2BPC9zdmc%2B" alt="Download for Windows"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-windows-x64.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0wIDMuNDQ5IDkuNzUgMi4xdjkuNDUxSDB6TTEwLjk0OSAxLjk0OSAyNCAwdjExLjRIMTAuOTQ5ek0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OXpNMTAuOTQ5IDEyLjZIMjRWMjRsLTEyLjktMS44MDF6Ii8%2BPC9zdmc%2B" alt="Download for Windows"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-macos-arm64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Apple%20Silicon-000000?logo=apple&logoColor=white" alt="Download for macOS (Apple Silicon)"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-macos-arm64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Apple%20Silicon-000000?logo=apple&logoColor=white" alt="Download for macOS (Apple Silicon)"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-macos-x64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Intel-555555?logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-macos-x64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Intel-555555?logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-linux-amd64.deb"><img src="https://img.shields.io/badge/Download-Linux%20.deb-A81D33?logo=debian&logoColor=white" alt="Download Linux .deb"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-linux-amd64.deb"><img src="https://img.shields.io/badge/Download-Linux%20.deb-A81D33?logo=debian&logoColor=white" alt="Download Linux .deb"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-Linux%20AppImage-FCC624?logo=linux&logoColor=black" alt="Download Linux AppImage"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-Linux%20AppImage-FCC624?logo=linux&logoColor=black" alt="Download Linux AppImage"></a>
 </p>
 
 그런 다음 실행하세요:
@@ -97,7 +97,7 @@ brew uninstall --cask mycat
 - **Linux `.deb`** - `sudo apt install ./mycat-linux-amd64.deb`.
 - **Linux AppImage** - `chmod +x mycat-linux-x86_64.AppImage && ./mycat-linux-x86_64.AppImage` (FUSE 필요: `sudo apt install libfuse2`).
 
-> 각 릴리스의 빌드는 **[Releases](https://github.com/yumiaura/myCat/releases)** 페이지에서 확인할 수 있습니다.
+> 각 릴리스의 빌드는 **[Releases](https://github.com/batata4you/myCat/releases)** 페이지에서 확인할 수 있습니다.
 
 #### Windows에서 WinGet으로 설치
 
@@ -107,7 +107,7 @@ brew uninstall --cask mycat
 패키지가 게시되면 PowerShell 또는 Windows Terminal에서 설치할 수 있습니다:
 
 ```powershell
-winget install --id yumiaura.myCat --exact
+winget install --id batata4you.myCat --exact
 ```
 
 새 터미널 창을 열고 `mycat`을 실행하면 고양이가 나타납니다.
@@ -115,10 +115,10 @@ winget install --id yumiaura.myCat --exact
 WinGet에서 제공하는 버전으로 업데이트하려면:
 
 ```powershell
-winget upgrade --id yumiaura.myCat --exact
+winget upgrade --id batata4you.myCat --exact
 ```
 
-삭제하려면 `winget uninstall --id yumiaura.myCat --exact`를 실행하세요.
+삭제하려면 `winget uninstall --id batata4you.myCat --exact`를 실행하세요.
 
 ### 방법 B - pip (Windows / macOS / Linux, Python ≥ 3.10)
 
@@ -142,7 +142,7 @@ Windows, macOS, Linux/X11에서는 별도 설정 없이 동작합니다. 전역 
 ### 방법 C - 소스에서 실행
 
 ```bash
-git clone https://github.com/yumiaura/myCat
+git clone https://github.com/batata4you/myCat
 cd myCat
 pip install .
 mycat                 # 또는 설치 없이: python3 mycat/main.py
@@ -245,7 +245,7 @@ docker compose -f docker-compose.mac.yml up
 
 ### 🤝 도움 받기
 
-- 비슷한 문제가 있는지 [GitHub Issues](https://github.com/yumiaura/myCat/issues)에서 검색해 보세요.
+- 비슷한 문제가 있는지 [GitHub Issues](https://github.com/batata4you/myCat/issues)에서 검색해 보세요.
 - 개발 환경 설정은 [CONTRIBUTING.md](../CONTRIBUTING.md)를 참고하세요.
 - OS, 데스크탑 환경, Python 버전, 터미널 에러 메시지를 포함해서 새 이슈를 등록해 주세요.
 

@@ -7,12 +7,12 @@ them for each release.
 
 ## One-time setup
 
-1. Keep the `yumiaura/winget-pkgs` fork under the release repository owner's account.
+1. Keep the `batata4you/winget-pkgs` fork under the release repository owner's account.
 2. Create a classic GitHub personal access token with `public_repo` and `workflow`
    scopes, as required by [WinGet Releaser](https://github.com/vedantmgoyal9/winget-releaser).
    The `workflow` scope lets it synchronize the fork with upstream workflow changes.
 3. Add it as the `WINGET_TOKEN` repository Actions secret in
-   [myCat settings](https://github.com/yumiaura/myCat/settings/secrets/actions).
+   [myCat settings](https://github.com/batata4you/myCat/settings/secrets/actions).
    Do not put the token in a file, issue, or chat. Renew the secret before its token expires.
 
 ## Each release

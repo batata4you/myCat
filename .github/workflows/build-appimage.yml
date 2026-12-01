@@ -68,7 +68,7 @@ jobs:
           install -m0644 packaging/mycat.png AppDir/usr/share/icons/hicolor/256x256/apps/mycat.png
           # AppStream metadata: the AppImage catalog shows its summary and
           # screenshot instead of a capture of the first-run dialog.
-          install -Dm0644 packaging/io.github.yumiaura.myCat.metainfo.xml AppDir/usr/share/metainfo/io.github.yumiaura.myCat.metainfo.xml
+          install -Dm0644 packaging/io.github.batata4you.myCat.metainfo.xml AppDir/usr/share/metainfo/io.github.batata4you.myCat.metainfo.xml
           printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/mycat" "$@"\n' > AppDir/AppRun
           chmod +x AppDir/AppRun
 
@@ -83,7 +83,7 @@ jobs:
           # changes, and AppImageUpdate, Gear Lever and similar tools fetch only
           # the changed blocks of a new release.
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run \
-            -u "gh-releases-zsync|yumiaura|myCat|latest|mycat-linux-x86_64.AppImage.zsync" \
+            -u "gh-releases-zsync|batata4you|myCat|latest|mycat-linux-x86_64.AppImage.zsync" \
             AppDir mycat-linux-x86_64.AppImage
           # Fail rather than publish an AppImage whose update file is missing.
           test -s mycat-linux-x86_64.AppImage.zsync

@@ -16,8 +16,8 @@ from . import github_api
 
 logger = logging.getLogger(__name__)
 
-LATEST_RELEASE_URL = "https://api.github.com/repos/yumiaura/myCat/releases/latest"
-RELEASES_PAGE = "https://github.com/yumiaura/myCat/releases/latest"
+LATEST_RELEASE_URL = "https://api.github.com/repos/batata4you/myCat/releases/latest"
+RELEASES_PAGE = "https://github.com/batata4you/myCat/releases/latest"
 
 
 def current_version() -> str:

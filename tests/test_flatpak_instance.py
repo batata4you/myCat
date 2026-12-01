@@ -22,14 +22,14 @@ def test_instance_dir_is_none_inside_another_apps_flatpak(monkeypatch):
 
 
 def test_instance_dir_is_the_shared_app_dir_inside_the_flatpak(monkeypatch, tmp_path):
-    monkeypatch.setenv("FLATPAK_ID", "io.github.yumiaura.myCat")
+    monkeypatch.setenv("FLATPAK_ID", "io.github.batata4you.myCat")
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
-    assert main.flatpak_instance_dir() == tmp_path / "app" / "io.github.yumiaura.myCat"
+    assert main.flatpak_instance_dir() == tmp_path / "app" / "io.github.batata4you.myCat"
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="flock is Unix-only, like the Flatpak")
 def test_instance_lock_admits_one_holder_until_it_lets_go(tmp_path):
-    directory = tmp_path / "app" / "io.github.yumiaura.myCat"
+    directory = tmp_path / "app" / "io.github.batata4you.myCat"
     first = main.flatpak_instance_lock(directory)
     assert first is not None
     assert main.flatpak_instance_lock(directory) is None

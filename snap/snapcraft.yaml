@@ -19,8 +19,8 @@ description: |
   eyes, and flies little reminder banners across the screen. The window has no
   borders and can be dragged anywhere.
 icon: packaging/mycat.png
-website: https://github.com/yumiaura/myCat
-issues: https://github.com/yumiaura/myCat/issues
+website: https://github.com/batata4you/myCat
+issues: https://github.com/batata4you/myCat/issues
 grade: stable
 confinement: strict
 architectures:
@@ -30,7 +30,7 @@ apps:
   mycat:
     command: bin/mycat
     desktop: usr/share/applications/mycat.desktop
-    common-id: io.github.yumiaura.myCat
+    common-id: io.github.batata4you.myCat
     # snapd starts the app at login when ~/snap/mycat/current/.config/autostart/
     # holds a file of this name, which the app's Autostart toggle writes there.
     autostart: mycat.desktop
@@ -58,8 +58,8 @@ parts:
       install -Dm0755 dist/mycat "$CRAFT_PART_INSTALL/bin/mycat"
       install -Dm0644 packaging/mycat.desktop "$CRAFT_PART_INSTALL/usr/share/applications/mycat.desktop"
       sed -i 's|^Icon=.*|Icon=${SNAP}/meta/gui/icon.png|' "$CRAFT_PART_INSTALL/usr/share/applications/mycat.desktop"
-      install -Dm0644 packaging/io.github.yumiaura.myCat.metainfo.xml \
-        "$CRAFT_PART_INSTALL/usr/share/metainfo/io.github.yumiaura.myCat.metainfo.xml"
+      install -Dm0644 packaging/io.github.batata4you.myCat.metainfo.xml \
+        "$CRAFT_PART_INSTALL/usr/share/metainfo/io.github.batata4you.myCat.metainfo.xml"
       craftctl set version="$(grep -m1 -E '^version *= *' pyproject.toml | sed -E 's/.*"([^"]+)".*/\1/')"
     stage-packages:
       - libgl1

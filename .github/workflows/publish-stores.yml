@@ -1,6 +1,6 @@
 name: Publish to Homebrew
 
-# Bump the cask in yumiaura/homebrew-tap to a release. release-binaries.yml
+# Bump the cask in batata4you/homebrew-tap to a release. release-binaries.yml
 # calls this after its binaries are attached, next to publish-winget.yml, so a
 # failure in one store never skips the other. Manual runs accept a release tag.
 
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag }}
-      RELEASE: https://github.com/yumiaura/myCat/releases/download
+      RELEASE: https://github.com/batata4you/myCat/releases/download
     steps:
       - name: Check release
         id: release
@@ -61,7 +61,7 @@ jobs:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
           if [ -z "$HOMEBREW_TAP_TOKEN" ]; then
-            echo "::error::Add the HOMEBREW_TAP_TOKEN repository secret (fine-grained token for yumiaura/homebrew-tap with Contents: read and write)."
+            echo "::error::Add the HOMEBREW_TAP_TOKEN repository secret (fine-grained token for batata4you/homebrew-tap with Contents: read and write)."
             exit 1
           fi
 
@@ -71,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
           set -euo pipefail
-          gh api repos/yumiaura/homebrew-tap/contents/Casks/mycat.rb > current.json
+          gh api repos/batata4you/homebrew-tap/contents/Casks/mycat.rb > current.json
           SHA=$(jq -r .sha current.json)
           jq -r .content current.json | base64 -d > mycat.rb
           # Never move the cask back to an older release, e.g. when an old tag's
@@ -97,11 +97,11 @@ jobs:
           grep -qF "  version \"$TAG\"" mycat.rb
           grep -qF "  sha256 arm:   \"$ARM\"" mycat.rb
           grep -qF "         intel: \"$INTEL\"" mycat.rb
-          if gh api repos/yumiaura/homebrew-tap/contents/Casks/mycat.rb --jq .content | base64 -d | cmp -s - mycat.rb ; then
+          if gh api repos/batata4you/homebrew-tap/contents/Casks/mycat.rb --jq .content | base64 -d | cmp -s - mycat.rb ; then
             echo "The cask already has $TAG"
             exit 0
           fi
-          gh api -X PUT repos/yumiaura/homebrew-tap/contents/Casks/mycat.rb \
+          gh api -X PUT repos/batata4you/homebrew-tap/contents/Casks/mycat.rb \
             -f message="mycat $TAG" \
             -f content="$(base64 -w0 mycat.rb)" \
             -f sha="$SHA" --jq .commit.html_url

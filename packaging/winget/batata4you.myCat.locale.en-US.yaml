@@ -1,15 +1,15 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 
-PackageIdentifier: yumiaura.myCat
+PackageIdentifier: batata4you.myCat
 PackageVersion: 0.1.37
 PackageLocale: en-US
-Publisher: yumiaura
-PublisherUrl: https://github.com/yumiaura
-PublisherSupportUrl: https://github.com/yumiaura/myCat/issues
+Publisher: batata4you
+PublisherUrl: https://github.com/batata4you
+PublisherSupportUrl: https://github.com/batata4you/myCat/issues
 PackageName: myCat
-PackageUrl: https://github.com/yumiaura/myCat
+PackageUrl: https://github.com/batata4you/myCat
 License: MIT CAT License (Meow-IT)
-LicenseUrl: https://github.com/yumiaura/myCat/blob/main/LICENSE.txt
+LicenseUrl: https://github.com/batata4you/myCat/blob/main/LICENSE.txt
 ShortDescription: A tiny animated desktop pet cat.
 Description: |-
   A small cat that sits on your desktop, blinks, follows your cursor with its eyes,
@@ -21,6 +21,6 @@ Tags:
 - desktop-pet
 - pet
 - reminders
-ReleaseNotesUrl: https://github.com/yumiaura/myCat/releases/tag/0.1.37
+ReleaseNotesUrl: https://github.com/batata4you/myCat/releases/tag/0.1.37
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0

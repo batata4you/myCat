@@ -103,7 +103,7 @@ def test_flatpak_asks_the_background_portal(monkeypatch, tmp_path):
     # Inside a Flatpak the sandbox's ~/.config/autostart reaches no session; the
     # portal writes the real entry. The sandbox copy stays as the record.
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("FLATPAK_ID", "io.github.yumiaura.myCat")
+    monkeypatch.setenv("FLATPAK_ID", "io.github.batata4you.myCat")
     calls = []
     monkeypatch.setattr(autostart.subprocess, "run", lambda args, **kwargs: calls.append(args))
 
@@ -210,7 +210,7 @@ def test_refresh_leaves_our_flatpak_alone(monkeypatch, tmp_path):
     path = linux_frozen_install(monkeypatch, tmp_path)
     # The Flatpak runs unfrozen, from source.
     monkeypatch.setattr(sys, "frozen", False, raising=False)
-    monkeypatch.setenv("FLATPAK_ID", "io.github.yumiaura.myCat")
+    monkeypatch.setenv("FLATPAK_ID", "io.github.batata4you.myCat")
     write_entry(path, STALE_ENTRY)
 
     assert autostart.refresh_entry() is False

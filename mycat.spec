@@ -153,7 +153,7 @@ if sys.platform == 'darwin':
         info_plist={
             'NSHighResolutionCapable': True,
             'CFBundleShortVersionString': '0.0.0',  # overwritten by CI at build time
-            'NSHumanReadableCopyright': '© yumiaura',
+            'NSHumanReadableCopyright': '© batata4you',
         },
     )
 else:

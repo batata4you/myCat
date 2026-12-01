@@ -1,11 +1,11 @@
-[EN](https://github.com/yumiaura/myCat/blob/main/README.md) | [RU](https://github.com/yumiaura/myCat/blob/main/docs/README_RU.md) | [中文](https://github.com/yumiaura/myCat/blob/main/docs/README_CN.md) | ID | [KO](https://github.com/yumiaura/myCat/blob/main/docs/README_KO.md)
+[EN](https://github.com/batata4you/myCat/blob/main/README.md) | [RU](https://github.com/batata4you/myCat/blob/main/docs/README_RU.md) | [中文](https://github.com/batata4you/myCat/blob/main/docs/README_CN.md) | ID | [KO](https://github.com/batata4you/myCat/blob/main/docs/README_KO.md)
 
 # Kucing Desktop: Aplikasi Mengambang QT 🐱
 
-[<img src="https://raw.githubusercontent.com/yumiaura/myCat/refs/heads/main/docs/cat.gif" width="164" alt="cat.gif"/>](https://github.com/yumiaura)
+[<img src="https://raw.githubusercontent.com/batata4you/myCat/refs/heads/main/docs/cat.gif" width="164" alt="cat.gif"/>](https://github.com/batata4you)
 
 <p class="badges">
-  <a href="https://github.com/yumiaura/myCat/releases/latest"><img src="https://img.shields.io/github/v/release/yumiaura/myCat?label=download&color=blue" alt="Latest release"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest"><img src="https://img.shields.io/github/v/release/batata4you/myCat?label=download&color=blue" alt="Latest release"></a>
   <img src="https://img.shields.io/pypi/pyversions/mycat?color=brightgreen" alt="Python Versions">
   <a href="https://pypi.org/project/mycat/"><img src="https://img.shields.io/pypi/v/mycat?color=brightgreen" alt="PyPI Version"></a>
   <a href="https://pypi.org/project/mycat/"><img src="https://img.shields.io/pepy/dt/mycat?label=pypi%20%7C%20downloads&color=brightgreen" alt="Pepy Total Downloads"/></a>
@@ -16,7 +16,7 @@
 Saya membuat animasi kucing kecil yang lucu 🐈 untuk menemani desktop Anda.<br>
 Aplikasi Python + Qt yang ringan - tanpa bingkai, dan mudah diseret.<br>
 Menampilkan bingkai pertama statis selama 5 detik, lalu memutar animasi GIF sekali, kemudian kembali ke bingkai statis.<br>
-Jika Anda menyukainya, mungkin lain kali saya akan membagikan versi [AnimeGirl](https://github.com/yumiaura/mycat/discussions/1)~ 😉
+Jika Anda menyukainya, mungkin lain kali saya akan membagikan versi [AnimeGirl](https://github.com/batata4you/mycat/discussions/1)~ 😉
 
 ## 🚀 Mulai cepat
 
@@ -24,16 +24,16 @@ Pilih cara yang paling mudah - kucing berjalan di **Windows, macOS, dan Linux**.
 
 ### Homebrew (macOS)
 
-Instal dari [tap yumiaura](https://github.com/yumiaura/homebrew-tap):
+Instal dari [tap batata4you](https://github.com/batata4you/homebrew-tap):
 
 ```bash
-brew install --cask yumiaura/tap/mycat
+brew install --cask batata4you/tap/mycat
 ```
 
 Atau tambahkan tap terlebih dahulu, lalu instal aplikasi:
 
 ```bash
-brew tap yumiaura/tap
+brew tap batata4you/tap
 brew install --cask mycat
 ```
 
@@ -54,11 +54,11 @@ brew uninstall --cask mycat
 Ambil build untuk OS Anda - setiap tombol mengunduh **rilis terbaru**:
 
 <p>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-windows-x64.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0wIDMuNDQ5IDkuNzUgMi4xdjkuNDUxSDB6TTEwLjk0OSAxLjk0OSAyNCAwdjExLjRIMTAuOTQ5ek0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OXpNMTAuOTQ5IDEyLjZIMjRWMjRsLTEyLjktMS44MDF6Ii8%2BPC9zdmc%2B" alt="Windows"></a>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-macos-arm64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon"></a>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-macos-x64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Intel-555555?logo=apple&logoColor=white" alt="macOS Intel"></a>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-linux-amd64.deb"><img src="https://img.shields.io/badge/Download-Linux%20.deb-A81D33?logo=debian&logoColor=white" alt="Linux .deb"></a>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-Linux%20AppImage-FCC624?logo=linux&logoColor=black" alt="Linux AppImage"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-windows-x64.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0wIDMuNDQ5IDkuNzUgMi4xdjkuNDUxSDB6TTEwLjk0OSAxLjk0OSAyNCAwdjExLjRIMTAuOTQ5ek0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OXpNMTAuOTQ5IDEyLjZIMjRWMjRsLTEyLjktMS44MDF6Ii8%2BPC9zdmc%2B" alt="Windows"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-macos-arm64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-macos-x64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Intel-555555?logo=apple&logoColor=white" alt="macOS Intel"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-linux-amd64.deb"><img src="https://img.shields.io/badge/Download-Linux%20.deb-A81D33?logo=debian&logoColor=white" alt="Linux .deb"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-Linux%20AppImage-FCC624?logo=linux&logoColor=black" alt="Linux AppImage"></a>
 </p>
 
 Lalu jalankan:
@@ -68,7 +68,7 @@ Lalu jalankan:
 - **Linux `.deb`** - `sudo apt install ./mycat-linux-amd64.deb`.
 - **Linux AppImage** - `chmod +x mycat-linux-x86_64.AppImage && ./mycat-linux-x86_64.AppImage` (perlu FUSE: `sudo apt install libfuse2`).
 
-> Build untuk setiap rilis ada di halaman **[Releases](https://github.com/yumiaura/myCat/releases)**.
+> Build untuk setiap rilis ada di halaman **[Releases](https://github.com/batata4you/myCat/releases)**.
 
 #### Windows dengan WinGet
 
@@ -78,7 +78,7 @@ Lalu jalankan:
 Setelah paket tersedia, instal melalui PowerShell atau Windows Terminal:
 
 ```powershell
-winget install --id yumiaura.myCat --exact
+winget install --id batata4you.myCat --exact
 ```
 
 Buka jendela terminal baru dan jalankan `mycat` untuk memunculkan kucing.
@@ -86,10 +86,10 @@ Buka jendela terminal baru dan jalankan `mycat` untuk memunculkan kucing.
 Perbarui ke versi yang tersedia di WinGet:
 
 ```powershell
-winget upgrade --id yumiaura.myCat --exact
+winget upgrade --id batata4you.myCat --exact
 ```
 
-Untuk menghapusnya, jalankan `winget uninstall --id yumiaura.myCat --exact`.
+Untuk menghapusnya, jalankan `winget uninstall --id batata4you.myCat --exact`.
 
 ### Opsi B - pip (Windows / macOS / Linux, Python ≥ 3.10)
 
@@ -109,7 +109,7 @@ Perbarui atau hapus nanti dengan `pip install -U mycat` / `pip uninstall mycat`.
 ### Opsi C - dari sumber
 
 ```bash
-git clone https://github.com/yumiaura/myCat
+git clone https://github.com/batata4you/myCat
 cd myCat
 pip install .
 mycat                 # atau tanpa instal: python3 mycat/main.py
@@ -220,7 +220,7 @@ docker compose -f docker-compose.mac.yml up
 
 ### 🤝 Mendapatkan bantuan
 
-- Cari masalah serupa di [GitHub Issues](https://github.com/yumiaura/myCat/issues).
+- Cari masalah serupa di [GitHub Issues](https://github.com/batata4you/myCat/issues).
 - Baca [CONTRIBUTING.md](../CONTRIBUTING.md) untuk setup pengembangan.
 - Buat issue baru dengan OS, lingkungan desktop, versi Python, dan pesan galat dari terminal.
 

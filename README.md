@@ -1,11 +1,11 @@
-EN | [RU](https://github.com/yumiaura/myCat/blob/main/docs/README_RU.md) | [CN](https://github.com/yumiaura/myCat/blob/main/docs/README_CN.md) | [ID](https://github.com/yumiaura/myCat/blob/main/docs/README_ID.md) | [KO](https://github.com/yumiaura/myCat/blob/main/docs/README_KO.md)
+EN | [RU](https://github.com/batata4you/myCat/blob/main/docs/README_RU.md) | [CN](https://github.com/batata4you/myCat/blob/main/docs/README_CN.md) | [ID](https://github.com/batata4you/myCat/blob/main/docs/README_ID.md) | [KO](https://github.com/batata4you/myCat/blob/main/docs/README_KO.md)
 
 ## Desktop Cat: QT Overlay 🐱
 
-[<img src="https://raw.githubusercontent.com/yumiaura/myCat/refs/heads/main/docs/cat.gif" width="164" alt="cat.gif"/>](https://github.com/yumiaura)
+[<img src="https://raw.githubusercontent.com/batata4you/myCat/refs/heads/main/docs/cat.gif" width="164" alt="cat.gif"/>](https://github.com/batata4you)
 
 <p class="badges">
-  <a href="https://github.com/yumiaura/myCat/releases/latest"><img src="https://img.shields.io/github/v/release/yumiaura/myCat?label=download&color=blue" alt="Latest release"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest"><img src="https://img.shields.io/github/v/release/batata4you/myCat?label=download&color=blue" alt="Latest release"></a>
   <img src="https://img.shields.io/pypi/pyversions/mycat?color=brightgreen" alt="Python Versions">
   <a href="https://pypi.org/project/mycat/"><img src="https://img.shields.io/pypi/v/mycat?color=brightgreen" alt="PyPI Version"></a>
   <a href="https://pypi.org/project/mycat/"><img src="https://img.shields.io/pepy/dt/mycat?label=pypi%20%7C%20downloads&color=brightgreen" alt="Pepy Total Downloads"/></a>
@@ -15,7 +15,7 @@ I made a cute little animated cat 🐈 for your desktop, with an interface in En
 It's a lightweight Python + Qt app - no borders, and you can drag it around easily.<br>
 Shows static first frame for 5 seconds, then plays GIF animation once, then loops back to static.<br>
 Switch the interface language any time under **Settings → Language**.<br>
-If you like it, maybe I'll share an [AnimeGirl](https://github.com/yumiaura/mycat/discussions/1) version next time~ 😉<br>
+If you like it, maybe I'll share an [AnimeGirl](https://github.com/batata4you/mycat/discussions/1) version next time~ 😉<br>
 
 <img width="640" height="360" alt="image" src="https://github.com/user-attachments/assets/332494c9-8e39-4774-a85c-808839229106" />
 
@@ -52,16 +52,16 @@ Pick whichever is easiest - the cat runs on **Windows, macOS and Linux**.
 
 ### Homebrew (macOS)
 
-Install from the [yumiaura tap](https://github.com/yumiaura/homebrew-tap):
+Install from the [batata4you tap](https://github.com/batata4you/homebrew-tap):
 
 ```bash
-brew install --cask yumiaura/tap/mycat
+brew install --cask batata4you/tap/mycat
 ```
 
 Or add the tap first, then install:
 
 ```bash
-brew tap yumiaura/tap
+brew tap batata4you/tap
 brew install --cask mycat
 ```
 
@@ -82,27 +82,27 @@ brew uninstall --cask mycat
 Grab the build for your OS - each button downloads the **latest release**:
 
 <p>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-windows-x64.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0wIDMuNDQ5IDkuNzUgMi4xdjkuNDUxSDB6TTEwLjk0OSAxLjk0OSAyNCAwdjExLjRIMTAuOTQ5ek0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OXpNMTAuOTQ5IDEyLjZIMjRWMjRsLTEyLjktMS44MDF6Ii8%2BPC9zdmc%2B" alt="Download for Windows"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-windows-x64.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0wIDMuNDQ5IDkuNzUgMi4xdjkuNDUxSDB6TTEwLjk0OSAxLjk0OSAyNCAwdjExLjRIMTAuOTQ5ek0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OXpNMTAuOTQ5IDEyLjZIMjRWMjRsLTEyLjktMS44MDF6Ii8%2BPC9zdmc%2B" alt="Download for Windows"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-macos-arm64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Apple%20Silicon-000000?logo=apple&logoColor=white" alt="Download for macOS (Apple Silicon)"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-macos-arm64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Apple%20Silicon-000000?logo=apple&logoColor=white" alt="Download for macOS (Apple Silicon)"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-macos-x64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Intel-555555?logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-macos-x64.zip"><img src="https://img.shields.io/badge/Download-macOS%20Intel-555555?logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-linux-amd64.deb"><img src="https://img.shields.io/badge/Download-Linux%20.deb-A81D33?logo=debian&logoColor=white" alt="Download Linux .deb"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-linux-amd64.deb"><img src="https://img.shields.io/badge/Download-Linux%20.deb-A81D33?logo=debian&logoColor=white" alt="Download Linux .deb"></a>
   <br>
-  <a href="https://github.com/yumiaura/myCat/releases/latest/download/mycat-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-Linux%20AppImage-FCC624?logo=linux&logoColor=black" alt="Download Linux AppImage"></a>
+  <a href="https://github.com/batata4you/myCat/releases/latest/download/mycat-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-Linux%20AppImage-FCC624?logo=linux&logoColor=black" alt="Download Linux AppImage"></a>
 </p>
 
 Then run it:
 
 - **Windows (x64)** - download `mycat-windows-x64.exe` and double-click it. This is a portable app; no installer or Python is needed.
 - **macOS** - unzip and open `mycat.app` (first launch: right-click → **Open** to get past Gatekeeper).
-- **macOS with Homebrew** - `brew install --cask yumiaura/tap/mycat`.
+- **macOS with Homebrew** - `brew install --cask batata4you/tap/mycat`.
 - **Linux `.deb`** - `sudo apt install ./mycat-linux-amd64.deb`.
 - **Linux AppImage** - `chmod +x mycat-linux-x86_64.AppImage && ./mycat-linux-x86_64.AppImage`.
 - **Linux snap** - `sudo snap install mycat` (keeps its own settings in `~/snap/mycat/`).
 
-> Builds for every release live on the **[Releases](https://github.com/yumiaura/myCat/releases)** page.
+> Builds for every release live on the **[Releases](https://github.com/batata4you/myCat/releases)** page.
 
 #### Windows with WinGet
 
@@ -112,7 +112,7 @@ Then run it:
 Once the package is available, install it from PowerShell or Windows Terminal:
 
 ```powershell
-winget install --id yumiaura.myCat --exact
+winget install --id batata4you.myCat --exact
 ```
 
 Open a new terminal and run `mycat` to launch the cat.
@@ -120,10 +120,10 @@ Open a new terminal and run `mycat` to launch the cat.
 Update to the version available in WinGet:
 
 ```powershell
-winget upgrade --id yumiaura.myCat --exact
+winget upgrade --id batata4you.myCat --exact
 ```
 
-To remove it, run `winget uninstall --id yumiaura.myCat --exact`.
+To remove it, run `winget uninstall --id batata4you.myCat --exact`.
 
 ### Option B - pip (Windows / macOS / Linux, Python ≥ 3.10)
 
@@ -147,7 +147,7 @@ Upgrade or remove later with `pip install -U mycat` / `pip uninstall mycat`.
 ### Option C - from source
 
 ```bash
-git clone https://github.com/yumiaura/myCat
+git clone https://github.com/batata4you/myCat
 cd myCat
 pip install .
 mycat                 # or, without installing:  python3 mycat/main.py
@@ -252,7 +252,7 @@ docker compose -f docker-compose.mac.yml up
 
 ### 🤝 Getting help
 
-- Search the [GitHub Issues](https://github.com/yumiaura/myCat/issues) for similar problems.
+- Search the [GitHub Issues](https://github.com/batata4you/myCat/issues) for similar problems.
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for development setup.
 - Open a new issue with your OS, desktop environment, Python version and any terminal errors.
 

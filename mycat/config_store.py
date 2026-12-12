@@ -7,7 +7,7 @@ Every feature owns its own dataclass and decides which fields map to which keys
 - :func:`read_config` — parse the file (or ``None`` if absent/unreadable),
 - :func:`write_section` — merge one section back without touching the others,
   create the file, and secure it,
-- :func:`write_config` — the one way a whole config reaches the disk: all of it
+- :func:`write_config`: the one way a whole config reaches the disk, all of it
   or none of it,
 - :func:`bool_str` — serialize a bool the way the config has always stored it.
 """

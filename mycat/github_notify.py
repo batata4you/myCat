@@ -551,7 +551,9 @@ def fetch_followers(
     login: str, token: str = "", etag: str = "", max_pages: int = FOLLOWERS_MAX_PAGES_TOKENLESS, opener=None
 ) -> dict:
     """Current followers, paginated. Page 1 is ETagged: a 304 means unchanged,
-    reported as ``logins = None`` so the caller keeps its known set."""
+    reported as ``logins = None`` so the caller keeps its known set. A failure
+    on a later page is reported the same way, with ``error`` set and the
+    caller's own ``etag`` returned."""
     open_fn = opener or urllib.request.urlopen
     result = {"status": 0, "logins": None, "etag": etag, "reset": 0, "error": ""}
     logins: list[str] = []
@@ -590,9 +592,14 @@ def fetch_followers(
                 page = json.loads(body.decode("utf-8")) if body else []
                 logins.extend(str(user.get("login", "")).strip() for user in page if user.get("login"))
                 more = len(page) >= 100
-        except Exception as exc:  # noqa: BLE001 - a partial follower list is still useful
+        except Exception as exc:  # noqa: BLE001
+            # A list cut short must not pass for the whole one: the tracker would
+            # forget everyone on the missing pages and announce them all as new
+            # followers at the next complete read. Report nothing, and hand back
+            # the caller's ETag so the next poll reads every page again.
             result["error"] = str(exc)
-            break
+            result["etag"] = etag
+            return result
     result["logins"] = logins
     return result
 

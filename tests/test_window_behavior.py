@@ -141,7 +141,7 @@ def test_rescheduling_the_animation_replaces_the_pending_pass(qapp, tmp_path, mo
     started = []
     monkeypatch.setattr(m.PixelCatWindow, "start_animation", lambda self: started.append(1))
     window = make_gif_window(qapp, tmp_path, monkeypatch, wait_time=0.05)  # schedules the first pass
-    for _switch in range(5):
+    for switch in range(5):
         window.schedule_next_animation()
     spin(qapp, 300)
     assert len(started) == 1

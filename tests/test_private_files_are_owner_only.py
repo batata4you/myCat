@@ -48,11 +48,15 @@ def test_every_config_writer_restricts_the_file_it_wrote():
 
 
 def test_the_sweep_found_writers_to_check():
-    """Guard the guard: a sweep that matches nothing would pass silently."""
+    """Guard the guard: a sweep that matches nothing would pass silently.
+
+    A config save goes through `config_store.write_config`, which restricts the file
+    itself, so its call sites count beside the direct `secure_file` ones."""
     total = 0
     for path in sorted(SOURCE.rglob("*.py")):
-        total += path.read_text(encoding="utf-8").count("secure_file(")
-    assert total >= 8, f"only {total} secure_file call sites found — has the helper been renamed?"
+        text = path.read_text(encoding="utf-8")
+        total += text.count("secure_file(") + text.count("write_config(")
+    assert total >= 8, f"only {total} secure_file / write_config call sites found: has a helper been renamed?"
 
 
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="Windows has no POSIX mode bits")

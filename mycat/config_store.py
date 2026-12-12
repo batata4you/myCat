@@ -7,6 +7,8 @@ Every feature owns its own dataclass and decides which fields map to which keys
 - :func:`read_config` — parse the file (or ``None`` if absent/unreadable),
 - :func:`write_section` — merge one section back without touching the others,
   create the file, and secure it,
+- :func:`write_config` — the one way a whole config reaches the disk: all of it
+  or none of it,
 - :func:`bool_str` — serialize a bool the way the config has always stored it.
 """
 
@@ -15,6 +17,8 @@ from __future__ import annotations
 import configparser
 import locale
 import logging
+import os
+import tempfile
 from pathlib import Path
 
 from . import secret_store
@@ -62,6 +66,36 @@ def read_config(cfg_file: Path) -> configparser.ConfigParser | None:
     return config
 
 
+def write_config(config: configparser.ConfigParser, cfg_file: Path) -> None:
+    """Write ``config`` to ``cfg_file`` so the file on disk is always a whole one.
+
+    Opening the config itself for writing empties it first, so a crash, a power
+    cut or a full disk in the middle of a save left every section gone, API keys
+    included. The text goes to a temporary file beside the config instead, is
+    flushed to the disk, and then replaces the config in one step.
+
+    The temporary file is private (mode 600) from the moment it exists. A config
+    that is a symlink (a dotfiles setup) stays one: the file it points at is the
+    one replaced. Raises ``OSError`` like the plain write did; the callers decide
+    whether that is fatal.
+    """
+    target = Path(os.path.realpath(cfg_file))
+    handle_fd, temp_name = tempfile.mkstemp(dir=target.parent, prefix=target.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(handle_fd, "w", encoding="utf-8") as handle:
+            config.write(handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, target)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    secret_store.secure_file(target)
+
+
 def write_section(name: str, values: dict, cfg_file: Path) -> None:
     """Merge ``values`` into the ``[name]`` section of ``cfg_file``.
 
@@ -77,9 +111,7 @@ def write_section(name: str, values: dict, cfg_file: Path) -> None:
         if name not in config:
             config.add_section(name)
         config[name].update({key: str(value) for key, value in values.items()})
-        with open(cfg_file, "w", encoding="utf-8") as fh:
-            config.write(fh)
-        secret_store.secure_file(cfg_file)
+        write_config(config, cfg_file)
     except (OSError, configparser.Error) as exc:
         logger.error("Failed to save [%s] to %s: %s", name, cfg_file, exc)
 
@@ -92,8 +124,6 @@ def remove_section(name: str, cfg_file: Path) -> None:
         config = configparser.ConfigParser()
         config.read_string(read_config_text(cfg_file), source=str(cfg_file))
         if config.remove_section(name):
-            with open(cfg_file, "w", encoding="utf-8") as fh:
-                config.write(fh)
-            secret_store.secure_file(cfg_file)
+            write_config(config, cfg_file)
     except (OSError, configparser.Error) as exc:
         logger.error("Failed to clear [%s] in %s: %s", name, cfg_file, exc)

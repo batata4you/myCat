@@ -334,9 +334,7 @@ def save_config(config: dict) -> None:
             file_config['window']['y'] = str(config['y'])
         
         # Write to file
-        with open(CFG_FILE, 'w', encoding="utf-8") as f:
-            file_config.write(f)
-        secret_store.secure_file(CFG_FILE)
+        config_store.write_config(file_config, CFG_FILE)
     except Exception as e:
         logger.error(f"Config save error: {e}")
 
@@ -388,9 +386,7 @@ def save_image_to_ini(image_name: str) -> None:
         config['settings']['default_image'] = image_name
 
         # Write to file
-        with open(CFG_FILE, 'w', encoding="utf-8") as f:
-            config.write(f)
-        secret_store.secure_file(CFG_FILE)
+        config_store.write_config(config, CFG_FILE)
 
         logger.info(f"Saved image setting to INI: {image_name}")
     except Exception as e:
@@ -423,9 +419,7 @@ def mark_autostart_prompted() -> None:
         if "settings" not in config:
             config.add_section("settings")
         config["settings"]["autostart_prompted"] = "true"
-        with open(CFG_FILE, "w", encoding="utf-8") as f:
-            config.write(f)
-        secret_store.secure_file(CFG_FILE)
+        config_store.write_config(config, CFG_FILE)
     except Exception as exc:
         logger.error("Could not save autostart_prompted flag: %s", exc)
 

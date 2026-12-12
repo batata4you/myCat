@@ -121,10 +121,11 @@ def active_vendor_name() -> str:
     parser = read_config()
     if parser.has_option("llm", "vendor"):
         return parser.get("llm", "vendor")
-    # Fall back to LLM_BACKEND env (openai/ollama) or the default.
+    # Fall back to LLM_BACKEND env, which may name any built-in vendor (the same
+    # set llm.vendor_is_configured accepts), or to the default.
     env_backend = (os.getenv("LLM_BACKEND") or "").strip().lower()
-    if env_backend in (KIND_OLLAMA, "openai"):
-        return env_backend if env_backend != "openai" else "openai"
+    if env_backend in builtin_vendors():
+        return env_backend
     return DEFAULT_VENDOR
 
 

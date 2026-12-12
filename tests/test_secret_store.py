@@ -40,3 +40,25 @@ def test_secret_helpers_degrade_without_keyring(monkeypatch):
     assert secret_store.get_secret("openai_api_key") == ""
     assert secret_store.set_secret("openai_api_key", "x") is False
     secret_store.delete_secret("openai_api_key")  # no raise
+
+
+def fake_keyring_module(backend_module: str):
+    """A stand-in ``keyring`` whose active backend class lives in ``backend_module``.
+
+    Every real backend class is named ``Keyring``, the fail backend included."""
+    import types
+
+    backend_class = type("Keyring", (), {"__module__": backend_module})
+    module = types.ModuleType("keyring")
+    module.get_keyring = lambda: backend_class()
+    return module
+
+
+def test_keyring_available_rejects_the_fail_backend(monkeypatch):
+    monkeypatch.setitem(sys.modules, "keyring", fake_keyring_module("keyring.backends.fail"))
+    assert secret_store.keyring_available() is False
+
+
+def test_keyring_available_accepts_a_real_backend(monkeypatch):
+    monkeypatch.setitem(sys.modules, "keyring", fake_keyring_module("keyring.backends.SecretService"))
+    assert secret_store.keyring_available() is True

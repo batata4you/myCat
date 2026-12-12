@@ -68,3 +68,23 @@ def test_default_active_vendor_is_ollama(monkeypatch, tmp_path):
     use_tmp_config(monkeypatch, tmp_path)
     monkeypatch.delenv("LLM_BACKEND", raising=False)
     assert llm_vendors.active_vendor_name() == "ollama"
+
+
+def test_llm_backend_env_selects_any_builtin_vendor(monkeypatch, tmp_path):
+    use_tmp_config(monkeypatch, tmp_path)
+    for name in ("ollama", "openai", "groq", "deepseek", "openrouter"):
+        monkeypatch.setenv("LLM_BACKEND", name.upper())
+        assert llm_vendors.active_vendor_name() == name
+
+
+def test_llm_backend_env_with_an_unknown_name_falls_back_to_the_default(monkeypatch, tmp_path):
+    use_tmp_config(monkeypatch, tmp_path)
+    monkeypatch.setenv("LLM_BACKEND", "no-such-vendor")
+    assert llm_vendors.active_vendor_name() == llm_vendors.DEFAULT_VENDOR
+
+
+def test_the_configured_vendor_wins_over_llm_backend_env(monkeypatch, tmp_path):
+    use_tmp_config(monkeypatch, tmp_path)
+    (tmp_path / "config.ini").write_text("[llm]\nvendor = deepseek\n", encoding="utf-8")
+    monkeypatch.setenv("LLM_BACKEND", "groq")
+    assert llm_vendors.active_vendor_name() == "deepseek"

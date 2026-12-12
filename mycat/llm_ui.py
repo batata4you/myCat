@@ -297,7 +297,9 @@ class ChatDialog(QtWidgets.QDialog):
 
     def on_ai_error(self, message: str) -> None:
         logger.error("LLM backend error: %s", message)
-        self.append_message("cat", tr("Error: {message}").format(message=message))
+        # Shown in the chat, kept out of history.txt: the history is what the
+        # model is sent next time, and it would read its own failure as a reply.
+        self.append_message("cat", tr("Error: {message}").format(message=message), persist=False)
         self.schedule_scroll()
         self.log_request_summary(message, success=False)
 

@@ -334,9 +334,7 @@ def save_config(config: dict) -> None:
             file_config['window']['y'] = str(config['y'])
         
         # Write to file
-        with open(CFG_FILE, 'w', encoding="utf-8") as f:
-            file_config.write(f)
-        secret_store.secure_file(CFG_FILE)
+        config_store.write_config(file_config, CFG_FILE)
     except Exception as e:
         logger.error(f"Config save error: {e}")
 
@@ -388,9 +386,7 @@ def save_image_to_ini(image_name: str) -> None:
         config['settings']['default_image'] = image_name
 
         # Write to file
-        with open(CFG_FILE, 'w', encoding="utf-8") as f:
-            config.write(f)
-        secret_store.secure_file(CFG_FILE)
+        config_store.write_config(config, CFG_FILE)
 
         logger.info(f"Saved image setting to INI: {image_name}")
     except Exception as e:
@@ -423,9 +419,7 @@ def mark_autostart_prompted() -> None:
         if "settings" not in config:
             config.add_section("settings")
         config["settings"]["autostart_prompted"] = "true"
-        with open(CFG_FILE, "w", encoding="utf-8") as f:
-            config.write(f)
-        secret_store.secure_file(CFG_FILE)
+        config_store.write_config(config, CFG_FILE)
     except Exception as exc:
         logger.error("Could not save autostart_prompted flag: %s", exc)
 
@@ -1148,6 +1142,8 @@ class PixelCatWindow(QtWidgets.QWidget):
             return
         if getattr(self, "animation_timer", None) is not None:
             self.animation_timer.stop()
+        if getattr(self, "next_animation_timer", None) is not None:
+            self.next_animation_timer.stop()  # a pack char has no GIF pass to wait for
         if getattr(self, "pack_timer", None) is not None:
             self.pack_timer.stop()
         old_size = self.size()
@@ -2043,9 +2039,18 @@ class PixelCatWindow(QtWidgets.QWidget):
             self.load_image(self.available_images[0])
     
     def schedule_next_animation(self) -> None:
-        """Schedule the next PNG -> GIF transition with a single-shot timer."""
+        """Schedule the next PNG -> GIF transition, replacing a pass still pending.
+
+        One timer the window owns, not a fresh ``QTimer.singleShot`` each time: a
+        single shot cannot be cancelled, so every char switch left another one
+        behind, and each of them went on to play the animation on its own beat.
+        """
         delay_ms = max(0, int(self.wait_time * 1000))
-        QtCore.QTimer.singleShot(delay_ms, self.start_animation)
+        if getattr(self, "next_animation_timer", None) is None:
+            self.next_animation_timer = QtCore.QTimer(self)
+            self.next_animation_timer.setSingleShot(True)
+            self.next_animation_timer.timeout.connect(self.start_animation)
+        self.next_animation_timer.start(delay_ms)
 
     def start_animation(self) -> None:
         """Switch from static PNG to one-shot GIF playback."""

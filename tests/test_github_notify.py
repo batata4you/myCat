@@ -483,6 +483,37 @@ def test_fetch_followers_pagination_and_304():
     assert unchanged["logins"] is None  # a 304 keeps the caller's known set
 
 
+def test_fetch_followers_failure_on_a_later_page_reports_no_list():
+    def opener(request, timeout):
+        if "page=2" in request.full_url:
+            raise OSError("connection reset")
+        return FakeResponse(200, {"ETag": "F2"}, json.dumps([{"login": f"u{i}"} for i in range(100)]).encode())
+
+    result = fetch_followers("olya", etag="F1", opener=opener)
+    assert result["logins"] is None  # never a truncated list
+    assert result["error"] == "connection reset"
+    assert result["etag"] == "F1"  # the old ETag, so the next poll reads everything again
+
+
+def test_follower_tracker_stays_quiet_after_an_interrupted_read():
+    pages = {"fail": False}
+
+    def opener(request, timeout):
+        if "page=2" in request.full_url:
+            if pages["fail"]:
+                raise OSError("connection reset")
+            return FakeResponse(200, {}, json.dumps([{"login": f"v{i}"} for i in range(5)]).encode())
+        return FakeResponse(200, {"ETag": "F1"}, json.dumps([{"login": f"u{i}"} for i in range(100)]).encode())
+
+    tracker = FollowerTracker()
+    assert tracker.feed(fetch_followers("olya", opener=opener)["logins"]) == []  # baseline, 105 logins
+    pages["fail"] = True
+    interrupted = fetch_followers("olya", opener=opener)
+    assert interrupted["logins"] is None  # the notifier skips the feed on None
+    pages["fail"] = False
+    assert tracker.feed(fetch_followers("olya", opener=opener)["logins"]) == []  # nobody is "new"
+
+
 def test_fetch_inbound_merges_events_and_followers():
     def opener(request, timeout):
         url = request.full_url

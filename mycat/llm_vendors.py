@@ -20,7 +20,7 @@ import logging
 import os
 from dataclasses import dataclass, replace
 
-from . import config_store, secret_store
+from . import config_store
 from .llm_prompt import CFG_DIR, CFG_FILE
 
 logger = logging.getLogger(__name__)
@@ -121,10 +121,11 @@ def active_vendor_name() -> str:
     parser = read_config()
     if parser.has_option("llm", "vendor"):
         return parser.get("llm", "vendor")
-    # Fall back to LLM_BACKEND env (openai/ollama) or the default.
+    # Fall back to LLM_BACKEND env, which may name any built-in vendor (the same
+    # set llm.vendor_is_configured accepts), or to the default.
     env_backend = (os.getenv("LLM_BACKEND") or "").strip().lower()
-    if env_backend in (KIND_OLLAMA, "openai"):
-        return env_backend if env_backend != "openai" else "openai"
+    if env_backend in builtin_vendors():
+        return env_backend
     return DEFAULT_VENDOR
 
 
@@ -155,9 +156,7 @@ def save_vendor(vendor: Vendor, *, make_active: bool = True) -> None:
         if not parser.has_section("llm"):
             parser.add_section("llm")
         parser.set("llm", "vendor", vendor.name)
-    with open(CFG_FILE, "w", encoding="utf-8") as handle:
-        parser.write(handle)
-    secret_store.secure_file(CFG_FILE)
+    config_store.write_config(parser, CFG_FILE)
     logger.info("Saved vendor %s (kind=%s, active=%s)", vendor.name, vendor.kind, make_active)
 
 

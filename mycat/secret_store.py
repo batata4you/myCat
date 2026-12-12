@@ -36,13 +36,18 @@ def secure_dir(path) -> None:
         pass
 
 
+FAIL_BACKEND_MODULE = "keyring.backends.fail"
+
+
 def keyring_available() -> bool:
     try:
         import keyring
 
         backend = keyring.get_keyring()
-        # The "fail" backend is registered when nothing usable is installed.
-        return backend is not None and "fail" not in type(backend).__name__.lower()
+        # The "fail" backend is what keyring hands out when nothing usable is
+        # installed. Its class is plainly named ``Keyring``, like every other
+        # backend, so only the module tells it apart.
+        return backend is not None and type(backend).__module__ != FAIL_BACKEND_MODULE
     except Exception:  # noqa: BLE001 - any import/backend error means "unavailable"
         return False
 

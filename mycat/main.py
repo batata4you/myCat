@@ -1142,6 +1142,8 @@ class PixelCatWindow(QtWidgets.QWidget):
             return
         if getattr(self, "animation_timer", None) is not None:
             self.animation_timer.stop()
+        if getattr(self, "next_animation_timer", None) is not None:
+            self.next_animation_timer.stop()  # a pack char has no GIF pass to wait for
         if getattr(self, "pack_timer", None) is not None:
             self.pack_timer.stop()
         old_size = self.size()
@@ -2037,9 +2039,18 @@ class PixelCatWindow(QtWidgets.QWidget):
             self.load_image(self.available_images[0])
     
     def schedule_next_animation(self) -> None:
-        """Schedule the next PNG -> GIF transition with a single-shot timer."""
+        """Schedule the next PNG -> GIF transition, replacing a pass still pending.
+
+        One timer the window owns, not a fresh ``QTimer.singleShot`` each time: a
+        single shot cannot be cancelled, so every char switch left another one
+        behind, and each of them went on to play the animation on its own beat.
+        """
         delay_ms = max(0, int(self.wait_time * 1000))
-        QtCore.QTimer.singleShot(delay_ms, self.start_animation)
+        if getattr(self, "next_animation_timer", None) is None:
+            self.next_animation_timer = QtCore.QTimer(self)
+            self.next_animation_timer.setSingleShot(True)
+            self.next_animation_timer.timeout.connect(self.start_animation)
+        self.next_animation_timer.start(delay_ms)
 
     def start_animation(self) -> None:
         """Switch from static PNG to one-shot GIF playback."""

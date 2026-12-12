@@ -118,3 +118,39 @@ def test_pupils_look_left_in_parallel_when_the_cursor_is_far_left(qapp, tmp_path
     assert lox < 0                                  # looking left
     assert abs(loy) < 0.01                          # level with the sockets
     assert abs(math.hypot(lox, loy) - 3) < 0.01     # at the full travel radius
+
+
+def make_gif_window(qapp, tmp_path, monkeypatch, wait_time):
+    """A legacy single-GIF char window, the kind that schedules animation passes."""
+    monkeypatch.setattr(m, "CFG_DIR", tmp_path)
+    monkeypatch.setattr(m, "CFG_FILE", tmp_path / "config.ini")
+    data = gif()
+    pixmap = QtGui.QPixmap()
+    pixmap.loadFromData(png())
+    return m.PixelCatWindow(pixmap, m.movie_from_gif_bytes(data), wait_time, "g", [], data)
+
+
+def spin(qapp, milliseconds):
+    loop = QtCore.QEventLoop()
+    QtCore.QTimer.singleShot(milliseconds, loop.quit)
+    loop.exec()
+
+
+def test_rescheduling_the_animation_replaces_the_pending_pass(qapp, tmp_path, monkeypatch):
+    """Each char switch schedules a pass; only the last one may fire."""
+    started = []
+    monkeypatch.setattr(m.PixelCatWindow, "start_animation", lambda self: started.append(1))
+    window = make_gif_window(qapp, tmp_path, monkeypatch, wait_time=0.05)  # schedules the first pass
+    for _switch in range(5):
+        window.schedule_next_animation()
+    spin(qapp, 300)
+    assert len(started) == 1
+
+
+def test_switching_to_a_pack_cancels_the_pending_animation_pass(qapp, tmp_path, monkeypatch):
+    window = make_gif_window(qapp, tmp_path, monkeypatch, wait_time=60.0)
+    assert window.next_animation_timer.isActive()
+    build_pack(tmp_path)
+    window.switch_to_pack("t", tmp_path / "t.zip")
+    assert window.char_pack is not None
+    assert not window.next_animation_timer.isActive()

@@ -228,6 +228,56 @@ def test_notifier_pauses_on_401_until_settings_change(qapp):
     assert notifier.auth_failed is False
 
 
+def test_notifier_discards_stale_generation_result(qapp):
+    """Stale result (from before apply_settings) must not update state."""
+    ann = AnnouncerStub()
+    settings = GitHubSettings(enabled=True, token="tok", categories=("review_requested",))
+    notifier = GitHubNotifier(None, announcer=ann, settings=settings, start_timer=False)
+    # Baseline with current generation (0).
+    notifier.handle_result({
+        "status": 200, "items": [note("1")], "last_modified": "LM",
+        "poll_seconds": 60, "mode": "notifications", "generation": 0,
+    })
+    assert notifier.last_modified == "LM"
+    # apply_settings bumps generation to 1 and resets the ETag cache (documented
+    # behaviour: a new settings context must re-baseline, never reuse the old LM).
+    notifier.apply_settings(GitHubSettings(enabled=True, token="tok2", categories=("review_requested",)))
+    assert notifier.generation == 1
+    assert notifier.last_modified == ""
+    # Stale result from generation 0 must be ignored.
+    notifier.handle_result({
+        "status": 200, "items": [note("1"), note("2")], "last_modified": "STALE",
+        "poll_seconds": 60, "mode": "notifications", "generation": 0,
+    })
+    assert notifier.last_modified == ""  # not overwritten with the stale "STALE"
+    # Fresh result from generation 1 must be applied.
+    notifier.handle_result({
+        "status": 200, "items": [note("1"), note("3")], "last_modified": "FRESH",
+        "poll_seconds": 60, "mode": "notifications", "generation": 1,
+    })
+    assert notifier.last_modified == "FRESH"
+
+
+def test_notifier_stale_result_does_not_clear_in_flight(qapp):
+    """Stale result must not discard in_flight flag of new-generation worker."""
+    ann = AnnouncerStub()
+    settings = GitHubSettings(enabled=True, token="tok")
+    notifier = GitHubNotifier(None, announcer=ann, settings=settings, start_timer=False)
+    # Simulate in-flight worker for generation 0.
+    notifier.in_flight.add("notifications")
+    # apply_settings bumps generation and clears in_flight.
+    notifier.apply_settings(GitHubSettings(enabled=True, token="tok2"))
+    # Simulate new worker launched for generation 1.
+    notifier.in_flight.add("notifications")
+    assert "notifications" in notifier.in_flight
+    # Stale result from generation 0 arrives: it must NOT clear the flag.
+    notifier.handle_result({
+        "status": 200, "items": [], "last_modified": "", "poll_seconds": 60,
+        "mode": "notifications", "generation": 0,
+    })
+    assert "notifications" in notifier.in_flight  # still in flight
+
+
 def test_notifier_never_polls_when_disabled_or_unconfigured(qapp, monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     ann = AnnouncerStub()

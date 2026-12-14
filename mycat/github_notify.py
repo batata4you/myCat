@@ -256,6 +256,8 @@ class NotificationTracker:
     matching several selected categories still fires once (dedupe is by id).
     """
 
+    MAX_SEEN = 2000  # cap memory for long-running processes
+
     def __init__(self, categories=INBOX_CATEGORIES) -> None:
         self.categories = tuple(categories)
         self.seen: dict[str, str] = {}
@@ -274,6 +276,12 @@ class NotificationTracker:
                 if self.baselined:
                     fresh.append(item)
                 self.seen[thread_id] = updated_at
+        # Cap memory: drop oldest entries if we exceed the limit
+        if len(self.seen) > self.MAX_SEEN:
+            excess = len(self.seen) - self.MAX_SEEN
+            # dict preserves insertion order in Python 3.7+
+            for key in list(self.seen.keys())[:excess]:
+                del self.seen[key]
         self.baselined = True
         return fresh
 
@@ -380,6 +388,8 @@ class PublicEventTracker:
     broad public filter so existing callers are unaffected.
     """
 
+    MAX_SEEN = 2000  # cap memory for long-running processes
+
     def __init__(self) -> None:
         self.seen: set[str] = set()
         self.baselined = False
@@ -393,6 +403,12 @@ class PublicEventTracker:
             self.seen.add(event_id)
             if self.baselined and interest_fn(event):
                 fresh.append(event)
+        # Cap memory: drop oldest entries if we exceed the limit
+        if len(self.seen) > self.MAX_SEEN:
+            excess = len(self.seen) - self.MAX_SEEN
+            # set is unordered; just remove arbitrary entries
+            for _ in range(excess):
+                self.seen.pop()
         self.baselined = True
         return fresh
 
@@ -405,6 +421,8 @@ class InboundEventTracker:
     spam and stops a repo added to the watch set later from replaying its
     history — its old events predate the baseline.
     """
+
+    MAX_SEEN = 2000  # cap memory for long-running processes
 
     def __init__(self, baseline_iso: str = "") -> None:
         self.seen: set[str] = set()
@@ -426,6 +444,11 @@ class InboundEventTracker:
             if self.baseline and created and created <= self.baseline:
                 continue
             fresh.append(event)
+        # Cap memory: drop oldest entries if we exceed the limit
+        if len(self.seen) > self.MAX_SEEN:
+            excess = len(self.seen) - self.MAX_SEEN
+            for _ in range(excess):
+                self.seen.pop()
         return fresh
 
 
@@ -774,6 +797,7 @@ class PollWorker(QtCore.QRunnable):
         repo_etags=None,
         followers_etag: str = "",
         categories=(),
+        generation: int = 0,
     ) -> None:
         super().__init__()
         self.token = token
@@ -786,6 +810,7 @@ class PollWorker(QtCore.QRunnable):
         self.repo_etags = dict(repo_etags or {})
         self.followers_etag = followers_etag
         self.categories = tuple(categories)
+        self.generation = generation
         self.emitter = PollWorker.Emitter()
 
     def run(self) -> None:
@@ -800,6 +825,7 @@ class PollWorker(QtCore.QRunnable):
         else:
             result = fetch_notifications(self.token, self.cache_key)
         result["mode"] = self.mode
+        result["generation"] = self.generation
         try:
             self.emitter.finished.emit(result)
         except RuntimeError:
@@ -837,6 +863,7 @@ class GitHubNotifier(QtCore.QObject):
             "inbound": self.inbound_interval(),
         }
         self.auth_failed = False  # a rejected token latches the inbox source only
+        self.generation = 0  # incremented on apply_settings; stale results are discarded
 
         self.timer = None
         if start_timer:
@@ -910,6 +937,7 @@ class GitHubNotifier(QtCore.QObject):
         self.repos_fetched_at = 0.0
         self.in_flight = set()
         self.next_due = {}
+        self.generation += 1  # discard in-flight results from the old generation
         self.source_interval = {
             "notifications": DEFAULT_POLL_SECONDS,
             "public": PUBLIC_POLL_SECONDS,
@@ -941,7 +969,14 @@ class GitHubNotifier(QtCore.QObject):
     def launch(self, source: str) -> None:
         token = self.settings.resolve_token()
         if source == "public":
-            worker = PollWorker("", "", mode="public", accounts=self.public_accounts(), etags=self.account_etags)
+            worker = PollWorker(
+                "",
+                "",
+                mode="public",
+                accounts=self.public_accounts(),
+                etags=self.account_etags,
+                generation=self.generation,
+            )
         elif source == "inbound":
             worker = PollWorker(
                 token,
@@ -952,9 +987,10 @@ class GitHubNotifier(QtCore.QObject):
                 repo_etags=self.repo_etags,
                 followers_etag=self.followers_etag,
                 categories=self.settings.categories,
+                generation=self.generation,
             )
         else:
-            worker = PollWorker(token, self.last_modified, mode="notifications")
+            worker = PollWorker(token, self.last_modified, mode="notifications", generation=self.generation)
         self.in_flight.add(source)
         worker.emitter.finished.connect(self.handle_result)
         QtCore.QThreadPool.globalInstance().start(worker)
@@ -967,6 +1003,12 @@ class GitHubNotifier(QtCore.QObject):
 
     def handle_result(self, result: dict) -> None:
         source = str(result.get("mode", "notifications"))
+        # Discard results from a previous generation (settings changed while
+        # the poll was in flight). Check BEFORE touching in_flight so a stale
+        # result can't clear the flag of a new-generation worker for the same
+        # source.
+        if int(result.get("generation", 0)) != self.generation:
+            return
         self.in_flight.discard(source)
         status = int(result.get("status", 0))
         interval = int(result.get("poll_seconds", self.source_interval.get(source, DEFAULT_POLL_SECONDS)))

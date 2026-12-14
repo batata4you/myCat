@@ -234,6 +234,7 @@ class CalendarController(QtCore.QObject):
 
         self.tick_timer = None
         self.poll_timer = None
+        self._worker = None  # held so the emitter isn't GC'd before the signal lands
         if start_timers:
             self.tick_timer = QtCore.QTimer(self)
             self.tick_timer.setInterval(TICK_SECONDS * 1000)
@@ -261,10 +262,14 @@ class CalendarController(QtCore.QObject):
         self.fetching = True
         worker = FetchWorker(self.settings.url, self.etag)
         worker.emitter.finished.connect(self.handle_fetch)
+        # Hold the worker so the emitter isn't GC'd before the signal lands
+        # in the main thread (QRunnable auto-deletes after run()).
+        self._worker = worker
         QtCore.QThreadPool.globalInstance().start(worker)
 
     def handle_fetch(self, result: dict) -> None:
         self.fetching = False
+        self._worker = None  # release the worker reference
         if result.get("error"):
             self.last_error = str(result["error"])
             logger.debug("Calendar poll failed: %s", self.last_error)

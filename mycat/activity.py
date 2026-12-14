@@ -198,8 +198,14 @@ class ActivityCollector(QtCore.QObject):
             self.poll_timer = QtCore.QTimer(self)
             self.poll_timer.setInterval(CURSOR_POLL_MS)
             self.poll_timer.timeout.connect(self.sample)
+            # Start the poll timer whenever any count track is on — the timer
+            # drives sample() which flushes buckets to the DB. Previously it
+            # only started inside self.start(), so mouse_enabled=False +
+            # keyboard_enabled=True left the timer stopped and counts never
+            # reached the database.
             if self.settings.mouse_enabled or self.settings.keyboard_enabled:
-                self.start()
+                self.poll_timer.start()
+                self.reconcile_hooks()
             elif self.settings.key_heatmap_enabled:
                 # Heatmap-only: no disk diary, just the keyboard hook.
                 self.reconcile_hooks()

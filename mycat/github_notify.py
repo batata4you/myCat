@@ -256,8 +256,6 @@ class NotificationTracker:
     matching several selected categories still fires once (dedupe is by id).
     """
 
-    MAX_SEEN = 2000  # cap memory for long-running processes
-
     def __init__(self, categories=INBOX_CATEGORIES) -> None:
         self.categories = tuple(categories)
         self.seen: dict[str, str] = {}
@@ -276,12 +274,6 @@ class NotificationTracker:
                 if self.baselined:
                     fresh.append(item)
                 self.seen[thread_id] = updated_at
-        # Cap memory: drop oldest entries if we exceed the limit
-        if len(self.seen) > self.MAX_SEEN:
-            excess = len(self.seen) - self.MAX_SEEN
-            # dict preserves insertion order in Python 3.7+
-            for key in list(self.seen.keys())[:excess]:
-                del self.seen[key]
         self.baselined = True
         return fresh
 
@@ -388,8 +380,6 @@ class PublicEventTracker:
     broad public filter so existing callers are unaffected.
     """
 
-    MAX_SEEN = 2000  # cap memory for long-running processes
-
     def __init__(self) -> None:
         self.seen: set[str] = set()
         self.baselined = False
@@ -403,12 +393,6 @@ class PublicEventTracker:
             self.seen.add(event_id)
             if self.baselined and interest_fn(event):
                 fresh.append(event)
-        # Cap memory: drop oldest entries if we exceed the limit
-        if len(self.seen) > self.MAX_SEEN:
-            excess = len(self.seen) - self.MAX_SEEN
-            # set is unordered; just remove arbitrary entries
-            for _ in range(excess):
-                self.seen.pop()
         self.baselined = True
         return fresh
 
@@ -421,8 +405,6 @@ class InboundEventTracker:
     spam and stops a repo added to the watch set later from replaying its
     history — its old events predate the baseline.
     """
-
-    MAX_SEEN = 2000  # cap memory for long-running processes
 
     def __init__(self, baseline_iso: str = "") -> None:
         self.seen: set[str] = set()
@@ -444,11 +426,6 @@ class InboundEventTracker:
             if self.baseline and created and created <= self.baseline:
                 continue
             fresh.append(event)
-        # Cap memory: drop oldest entries if we exceed the limit
-        if len(self.seen) > self.MAX_SEEN:
-            excess = len(self.seen) - self.MAX_SEEN
-            for _ in range(excess):
-                self.seen.pop()
         return fresh
 
 

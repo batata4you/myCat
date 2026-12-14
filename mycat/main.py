@@ -2840,10 +2840,6 @@ def main() -> None:
             instance_lock = QtCore.QLockFile(str(CFG_DIR / "mycat.lock"))
             instance_lock.setStaleLockTime(0)
             locked = instance_lock.tryLock(100)
-            # Hold the lock for the whole process lifetime — a local variable
-            # would be GC'd and the C++ destructor would release the lock
-            # before app.exec() even starts.
-            app.instance_lock = instance_lock
         if not locked:
             logger.info("Another mycat instance is already running — raising it and exiting.")
             activate_running_instance(activation_name)
@@ -2874,13 +2870,10 @@ def main() -> None:
     signal.signal(signal.SIGINT, signal_handler)
     signal.signal(signal.SIGTERM, signal_handler)
     
-    # Allow signal handling during Qt event loop.
-    # The timer must be a child of app so it isn't GC'd — a local variable
-    # would be collected and the C++ destructor would kill the timer,
-    # leaving Python signal handlers unable to run during the Qt event loop.
-    app.signal_keeper = QtCore.QTimer(app)
-    app.signal_keeper.timeout.connect(lambda: None)  # Allow Python signal handlers to run
-    app.signal_keeper.start(100)  # Check every 100ms
+    # Allow signal handling during Qt event loop
+    timer = QtCore.QTimer()
+    timer.timeout.connect(lambda: None)  # Allow Python signal handlers to run
+    timer.start(100)  # Check every 100ms
     
     # Scan for available ZIP files
     available_images = scan_chars()

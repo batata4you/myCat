@@ -270,7 +270,7 @@ def test_notifier_stale_result_does_not_clear_in_flight(qapp):
     # Simulate new worker launched for generation 1.
     notifier.in_flight.add("notifications")
     assert "notifications" in notifier.in_flight
-    # Stale result from generation 0 arrives — must NOT clear the flag.
+    # Stale result from generation 0 arrives: it must NOT clear the flag.
     notifier.handle_result({
         "status": 200, "items": [], "last_modified": "", "poll_seconds": 60,
         "mode": "notifications", "generation": 0,

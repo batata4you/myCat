@@ -31,7 +31,7 @@
     "The character could not be deleted.": "Не удалось удалить персонаж.",
     "Current: {current}": "Текущая версия: {current}",
     "Current: {current}\nLatest: {latest}": "Текущая версия: {current}\nПоследняя версия: {latest}",
-    "Couldn't reach GitHub, try again in a bit.": "Не удалось связаться с GitHub, попробуйте чуть позже.",
+    "Couldn't check for updates, try again in a bit.": "Не удалось проверить обновления, попробуйте чуть позже.",
     "No update needed, you're on the latest version. 🐱": "Обновление не требуется: у вас последняя версия. 🐱",
     "Update available. Update with:\n\n    {hint}": "Доступно обновление. Обновите командой:\n\n    {hint}",
     "Update available. {instruction}": "Доступно обновление. {instruction}",

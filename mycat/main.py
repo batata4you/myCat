@@ -39,7 +39,6 @@ if __package__:
         config_store,
         digest,
         focus,
-        github_api,
         github_notify,
         i18n,
         llm,
@@ -67,7 +66,6 @@ else:
     char_pack = importlib.import_module("mycat.char_pack")
     announcer = importlib.import_module("mycat.announcer")
     focus = importlib.import_module("mycat.focus")
-    github_api = importlib.import_module("mycat.github_api")
     github_notify = importlib.import_module("mycat.github_notify")
     calendar_ics = importlib.import_module("mycat.calendar_ics")
     activity = importlib.import_module("mycat.activity")
@@ -1492,19 +1490,19 @@ class PixelCatWindow(QtWidgets.QWidget):
         signals.failed.connect(self.on_update_failed)
 
         def check() -> None:
-            # Emit the latest release JSON (or None when GitHub couldn't be
-            # reached) and let on_update_checked decide up-to-date vs. newer vs.
-            # check-failed, so a rate-limited/offline check never poses as "you're
-            # up to date". The same JSON names the exact asset to download.
+            # Emit the newest signed feed (or None when no address gave a valid
+            # one) and let on_update_checked decide up-to-date vs. newer vs.
+            # check-failed, so an offline check never poses as "you're up to
+            # date". The same feed names the exact asset to download.
             # pip, pipx and uv tool install from PyPI, which gets the version a
             # moment after the GitHub tag (pip would fail on the pinned version,
             # pipx and uv would find nothing newer): ask PyPI (without the
             # GitHub token) whether it is there yet.
             try:
-                release = update_check.latest_release(token=github_api.github_token())
+                release = update_check.latest_release()
                 on_pypi = True
                 if kind in updater.PACKAGE_KINDS and release:
-                    latest = str(release.get("tag_name", "")).strip()
+                    latest = release["version"]
                     if update_check.parse_version(latest) > update_check.parse_version(current):
                         on_pypi = updater.pypi_has_version(latest)
                 signals.checked.emit((release, on_pypi))
@@ -1553,7 +1551,7 @@ class PixelCatWindow(QtWidgets.QWidget):
         box.exec()
         clicked = box.clickedButton()
         if clicked is releases_button:
-            QtGui.QDesktopServices.openUrl(QtCore.QUrl(updater.RELEASES_PAGE))
+            QtGui.QDesktopServices.openUrl(QtCore.QUrl(self.releases_page()))
         elif clicked is update_button and quit_to_update:
             QtWidgets.QApplication.quit()
         elif clicked is update_button and command:
@@ -1566,19 +1564,20 @@ class PixelCatWindow(QtWidgets.QWidget):
     def on_update_checked(self, kind: str, current: str, release: dict | None, on_pypi: bool = True) -> None:
         # One dialog everywhere (Releases, Update, Close). Update is live only
         # in the last case: a reachable, newer release on a self-updating build
-        # whose exact asset is listed with a sha256 digest.
+        # whose exact asset is listed in the signed feed.
         if not release:
-            # The check couldn't reach GitHub (offline, or the API rate-limited
-            # this IP). Don't claim we're up to date, say the check failed.
+            # No address gave a valid signed feed (offline, or nothing is
+            # published there). Don't claim we're up to date, say the check failed.
             self.update_box(
                 "myCat",
                 i18n.tr("Current: {current}").format(current=current),
-                i18n.tr("Couldn't reach GitHub, try again in a bit."),
+                i18n.tr("Couldn't check for updates, try again in a bit."),
                 kind,
                 can_update=False,
             )
             return
-        latest = str(release["tag_name"]).strip()
+        self.signed_releases_page = release["page"]
+        latest = release["version"]
         versions = i18n.tr("Current: {current}\nLatest: {latest}").format(current=current, latest=latest)
         if update_check.parse_version(latest) <= update_check.parse_version(current):
             # Up to date: nothing to update, so Update stays greyed out.
@@ -1652,9 +1651,8 @@ class PixelCatWindow(QtWidgets.QWidget):
             return
         asset = updater.release_asset(release, updater.asset_name(kind))
         if asset is None:
-            # The release lists no verifiable build for this system yet (its
-            # binaries are still uploading, or there is no sha256 digest):
-            # never download unverified, point at the releases page instead.
+            # The signed feed lists no build for this system: never download
+            # unverified, point at the releases page instead.
             self.update_box(
                 "myCat",
                 versions,
@@ -1749,9 +1747,9 @@ class PixelCatWindow(QtWidgets.QWidget):
                         raise RuntimeError("cancelled")
                     signals.progress.emit(done, total)
 
-                # The versioned URL and digest of exactly the release the dialog
+                # The links and the sha256 of exactly the release the dialog
                 # announced; download() deletes the file on a sha256 mismatch.
-                updater.download(asset["url"], dest, progress, sha256=asset["sha256"])
+                updater.download_asset(asset, dest, progress)
                 if cancelled.is_set():
                     return
                 launched = True
@@ -1898,9 +1896,9 @@ class PixelCatWindow(QtWidgets.QWidget):
                         raise RuntimeError("cancelled")
                     signals.progress.emit(done, total)
 
-                # The versioned URL and digest of exactly the release the dialog
+                # The links and the sha256 of exactly the release the dialog
                 # announced; download() deletes the file on a sha256 mismatch.
-                updater.download(asset["url"], path, progress, sha256=asset["sha256"])
+                updater.download_asset(asset, path, progress)
                 if cancelled.is_set():
                     return
                 updater.check_deb(path)
@@ -2015,20 +2013,28 @@ class PixelCatWindow(QtWidgets.QWidget):
         flush_activity_on_quit(self)
         os._exit(0)
 
+    def releases_page(self) -> str:
+        """The page the last signed feed names, so the button survives a move to
+        another host; the built-in one until a feed was read."""
+        return getattr(self, "signed_releases_page", "") or updater.RELEASES_PAGE
+
     def on_update_failed(self, message: str, releases: bool = False) -> None:
         """The failure box; with ``releases`` it also has a Releases button
         that opens the releases page."""
         logger.warning("Update failed: %s", message)
         text = i18n.tr("Couldn't update: {message}").format(message=message)
-        if not releases:
-            QtWidgets.QMessageBox.warning(self, i18n.tr("Update failed"), text)
-            return
         box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Warning, i18n.tr("Update failed"), text, parent=self)
+        # The message can carry text a download server sent; as rich text it
+        # could show a link of its own.
+        box.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        if not releases:
+            box.exec()
+            return
         releases_button = box.addButton(i18n.tr("Releases"), QtWidgets.QMessageBox.ButtonRole.ActionRole)
         box.addButton(i18n.tr("Close"), QtWidgets.QMessageBox.ButtonRole.RejectRole)
         box.exec()
         if box.clickedButton() is releases_button:
-            QtGui.QDesktopServices.openUrl(QtCore.QUrl(updater.RELEASES_PAGE))
+            QtGui.QDesktopServices.openUrl(QtCore.QUrl(self.releases_page()))
 
     def on_char_installed(self, _char_id: str) -> None:
         self.available_images = char_catalog.scan_all()

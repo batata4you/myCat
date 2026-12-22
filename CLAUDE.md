@@ -83,7 +83,8 @@ and 3.12) runs ruff plus the pytest line above. Two rules make the suite surviva
   user-defined ones), `llm_openai_compat.py` and `llm_ollama.py` are the backends,
   both written on stdlib `urllib`, so there is no third-party API client to install.
 - `update_check.py` / `updater.py`: startup version banner and the in-app
-  self-update of the prebuilt binaries.
+  self-update of the prebuilt binaries. `update_feed.py` reads the signed file
+  both rely on, `ed25519.py` checks its signature.
 - `shop_api.py` / `shop_ui.py`: the char shop client. **Unfinished and switched
   off**, the menu entry is commented out in `main.py`, so nothing calls it. Do not
   wire it up as a side effect of another change.
@@ -124,5 +125,7 @@ language is a new JSON file and no code change.
 - Releasing is tag-driven: bump `version` in `pyproject.toml`, push a `*.*.*` tag,
   and `publish.yml` ships to PyPI while `release-binaries.yml` builds the binaries.
   Keep `CHANGELOG.md` current in the same change.
+  Users see the release only after the maintainer signs it with
+  `tools/sign_update.py`; the private keys never go to GitHub.
 - Artwork: only characters drawn by the person contributing them can be added to
   `mycat/chars/`. See the licensing note in [CONTRIBUTING.md](CONTRIBUTING.md).

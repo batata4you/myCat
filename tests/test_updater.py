@@ -35,6 +35,8 @@ class FakeResponse:
         self.pos += len(chunk)
         return chunk
 
+    read1 = read
+
 
 def test_install_kind_is_source_when_not_frozen():
     # The test process is a normal interpreter, never a PyInstaller build.

@@ -512,6 +512,10 @@ class DigestMismatch(Exception):
     or a downloaded AppImage is not an AppImage at all."""
 
 
+class TooSlow(OSError):
+    """The server still sends, but too slowly to ever finish."""
+
+
 class SwapFailed(Exception):
     """The verified download could not take the old build's place, which is
     left as it was."""
@@ -539,7 +543,8 @@ def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMP
     mismatch is not retried: the server sent the whole file, just not the one
     the release lists. With ``size`` an answer longer than that is a mismatch too
     and is cut off there, so it can't fill the disk. A transfer that crawls for a
-    minute counts as interrupted.
+    minute raises TooSlow and is not retried either: another link is the better
+    chance.
     """
     request = urllib.request.Request(url, headers={"User-Agent": "mycat"})
     last_error: Exception | None = None
@@ -547,13 +552,19 @@ def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMP
         try:
             with update_feed.open_url(request, timeout=30) as response:
                 total = int(response.headers.get("Content-Length") or 0)
-                started = time.monotonic()
+                if progress is not None:
+                    # A cancel while the server was silent ends here, before
+                    # ``dest`` is emptied for this attempt.
+                    progress(0, size or total)
+                window_start, window_done = time.monotonic(), 0
                 oversized = False
                 done = 0
                 hasher = hashlib.sha256()
                 with open(dest, "wb") as out:
                     while True:
-                        chunk = response.read(1 << 16)
+                        # read1 returns what has arrived; read would wait for
+                        # all 64 KB, out of reach of Cancel and the speed check.
+                        chunk = response.read1(1 << 16)
                         if not chunk:
                             break
                         out.write(chunk)
@@ -564,9 +575,14 @@ def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMP
                             break
                         if progress is not None:
                             progress(done, size or total)
-                        elapsed = time.monotonic() - started
-                        if elapsed > SLOW_AFTER_SECONDS and done < elapsed * SLOWEST_BYTES_PER_SECOND:
-                            raise OSError(f"too slow: {done} bytes in {elapsed:.0f} s")
+                        now = time.monotonic()
+                        if now - window_start >= SLOW_AFTER_SECONDS:
+                            # Only the last window counts, so a fast start can't
+                            # hide a transfer that has slowed to a crawl.
+                            arrived = done - window_done
+                            if arrived < SLOW_AFTER_SECONDS * SLOWEST_BYTES_PER_SECOND:
+                                raise TooSlow(f"too slow: {arrived} bytes in {now - window_start:.0f} s")
+                            window_start, window_done = now, done
             if total and done != total and not oversized:
                 raise OSError(f"incomplete download: got {done} of {total} bytes")
             if oversized or (sha256 and hasher.hexdigest() != sha256.lower()):
@@ -578,6 +594,8 @@ def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMP
                     logger.warning("could not delete mismatched download %s: %s", dest, error)
                 raise DigestMismatch(f"sha256 of {os.path.basename(dest)} does not match the release")
             return
+        except TooSlow:
+            raise
         except (OSError, http.client.HTTPException, ValueError) as error:  # network / truncation: retry, then give up
             last_error = error
             logger.warning("download attempt %d/%d failed: %s", attempt, attempts, error)

@@ -52,6 +52,8 @@ SIGNATURE_CONTEXT = b"mycat-update-v1\n"
 STATE_NAME = "update-feed-state.json"
 FEED_LIMIT = 1 << 20  # bytes read from one address
 MAX_FEED_URLS = 10
+# The startup check and the menu check run on threads of their own.
+STATE_LOCK = threading.Lock()
 FEED_TIMEOUT = 6.0  # seconds one address may stay silent
 TOTAL_TIMEOUT = 12.0  # seconds the whole check may take
 
@@ -210,16 +212,21 @@ def newest_feed(config_dir: Path, opener=None, public_keys=None, total_timeout: 
     found = list(answers)
     if not found:
         return None
-    source, best = max(found, key=lambda answer: feed_order(answer[1]))
-    if best["issued"] < state["issued"]:
-        logger.debug("Update feed %s is older than one already accepted", source)
-        return None
-    # The address that just gave the newest feed is never forgotten, even when
-    # the feed itself does not list it.
-    feeds = [url for url in best["feeds"] if url != source][: MAX_FEED_URLS - 1]
-    fresh = {"issued": best["issued"], "feeds": [source, *feeds]}
-    if fresh["issued"] != state["issued"] or sorted(fresh["feeds"]) != sorted(state["feeds"]):
-        save_state(fresh, config_dir)
+    best = max((feed for _, feed in found), key=feed_order)
+    # Every address that gave the newest feed is kept, even when the feed itself
+    # does not list it. The listed ones come first, so the limit never cuts them.
+    feeds = best["feeds"] + [url for url, feed in found if feed["issued"] == best["issued"]]
+    with STATE_LOCK:
+        # Read again: another check may have accepted a newer feed meanwhile.
+        state = load_state(config_dir)
+        if best["issued"] < state["issued"]:
+            logger.debug("The newest update feed found is older than one already accepted")
+            return None
+        if best["issued"] == state["issued"]:
+            feeds += state["feeds"]
+        fresh = {"issued": best["issued"], "feeds": list(dict.fromkeys(feeds))[:MAX_FEED_URLS]}
+        if fresh["issued"] != state["issued"] or sorted(fresh["feeds"]) != sorted(state["feeds"]):
+            save_state(fresh, config_dir)
     return best
 
 

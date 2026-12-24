@@ -1737,9 +1737,14 @@ class PixelCatWindow(QtWidgets.QWidget):
         signals.failed.connect(lambda message: (dialog.close(), self.on_update_failed(message)))
 
         dest = updater.staging_path(kind)
+        earlier = getattr(self, "download_worker", None)
 
         def worker() -> None:
             launched = False
+            if earlier is not None:
+                # A cancelled download notices the cancel only when its silent
+                # server times out. Until then it still holds the same file.
+                earlier.join()
             try:
 
                 def progress(done: int, total: int) -> None:
@@ -1789,7 +1794,8 @@ class PixelCatWindow(QtWidgets.QWidget):
                     # user's AppImage; after a successful swap it is gone already.
                     updater.remove_file(dest)
 
-        threading.Thread(target=worker, name="mycat-update", daemon=True).start()
+        self.download_worker = threading.Thread(target=worker, name="mycat-update", daemon=True)
+        self.download_worker.start()
         self.place_beside_cat(dialog)
         dialog.exec()
 

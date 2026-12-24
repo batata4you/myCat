@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """In-app self-update for the prebuilt binaries.
 
-Downloads this platform's asset from the latest GitHub release, swaps it in, and
-relaunches. The asset is fetched over HTTPS from the versioned download URL
-listed in the release JSON the update check read, and its sha256 must match the
-digest GitHub lists there. A PyPI install (pip, pipx or uv tool) is upgraded by
+Downloads this platform's build of the newest release, swaps it in, and
+relaunches. The build is fetched over HTTPS from the links in the signed feed
+the update check read (see update_feed.py), and its sha256 must match the one
+signed there. A PyPI install (pip, pipx or uv tool) is upgraded by
 its own tool, pinned for pip to the announced version, which the check finds on
 PyPI first. A git checkout or an editable install is never modified: it only
 learns that a newer version exists (the caller shows a message and a link).
@@ -16,6 +16,7 @@ The GUI flow (menu action, confirm dialog, progress, relaunch) lives in
 from __future__ import annotations
 
 import hashlib
+import http.client
 import importlib.metadata
 import importlib.util
 import json
@@ -31,14 +32,16 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from . import update_feed
+
 logger = logging.getLogger(__name__)
 
-RELEASE_DOWNLOAD = "https://github.com/batata4you/myCat/releases/download/"
 RELEASES_PAGE = "https://github.com/batata4you/myCat/releases/latest"
 
 # Windows CreateProcess flag: run the update swapper with a hidden console so no
@@ -483,41 +486,15 @@ def asset_name(kind: str) -> str:
     return ""
 
 
-SHA256_DIGEST_RE = re.compile(r"sha256:([0-9a-fA-F]{64})")
-
-
-def parse_sha256_digest(digest) -> str:
-    """The lowercase hex from a GitHub asset ``digest`` ("sha256:<64 hex>"), or
-    ``""`` when it is missing or anything else."""
-    match = SHA256_DIGEST_RE.fullmatch(digest.strip()) if isinstance(digest, str) else None
-    return match.group(1).lower() if match else ""
-
-
 def release_asset(release: dict | None, name: str) -> dict | None:
-    """The asset called exactly ``name`` in a GitHub release JSON, as
-    ``{"name", "url", "sha256"}``, or None.
+    """The build called exactly ``name`` in a verified feed, as ``{"name",
+    "urls", "sha256", "size"}``, or None when the release has none for this system.
 
-    The name must match exactly: the release also carries look-alikes (the
-    AppImage's ``.zsync`` and the legacy ``mycat-x86_64.AppImage``). An asset
-    still uploading, without a sha256 digest, or not served from this repo's
-    versioned download URL counts as missing, so nothing unverified is offered."""
+    The links may point anywhere: the feed's signature vouches for the sha256,
+    and download() accepts no other file."""
     if not release or not name:
         return None
-    for asset in release.get("assets") or []:
-        if not isinstance(asset, dict) or asset.get("name") != name:
-            continue
-        url = asset.get("browser_download_url")
-        sha256 = parse_sha256_digest(asset.get("digest"))
-        if (
-            asset.get("state") == "uploaded"
-            and isinstance(url, str)
-            and url.startswith(RELEASE_DOWNLOAD)
-            and url.endswith(f"/{name}")
-            and sha256
-        ):
-            return {"name": name, "url": url, "sha256": sha256}
-        return None
-    return None
+    return release["assets"].get(name)
 
 
 def make_executable(path: str) -> None:
@@ -526,11 +503,17 @@ def make_executable(path: str) -> None:
 
 
 DOWNLOAD_ATTEMPTS = 3
+SLOW_AFTER_SECONDS = 60
+SLOWEST_BYTES_PER_SECOND = 1024
 
 
 class DigestMismatch(Exception):
     """The downloaded file is not the one the release lists: its sha256 differs,
     or a downloaded AppImage is not an AppImage at all."""
+
+
+class TooSlow(OSError):
+    """The server still sends, but too slowly to ever finish."""
 
 
 class SwapFailed(Exception):
@@ -543,7 +526,8 @@ class RelaunchFailed(Exception):
     next start."""
 
 
-def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMPTS, sha256: str = "") -> None:
+def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMPTS, sha256: str = "",
+             size: int = 0) -> None:
     """Stream ``url`` to ``dest``; call ``progress(done, total)`` as it goes.
 
     The finished file is verified against ``Content-Length`` and a truncated or
@@ -557,29 +541,51 @@ def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMP
     With ``sha256`` (lowercase hex) the complete file's hash, computed while it
     streams, must match, or ``dest`` is deleted and DigestMismatch is raised. A
     mismatch is not retried: the server sent the whole file, just not the one
-    the release lists.
+    the release lists. With ``size`` an answer longer than that is a mismatch too
+    and is cut off there, so it can't fill the disk. A transfer that crawls for a
+    minute raises TooSlow and is not retried either: another link is the better
+    chance.
     """
     request = urllib.request.Request(url, headers={"User-Agent": "mycat"})
-    last_error: OSError | None = None
+    last_error: Exception | None = None
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 - official HTTPS release URL
+            with update_feed.open_url(request, timeout=30) as response:
                 total = int(response.headers.get("Content-Length") or 0)
+                if progress is not None:
+                    # A cancel while the server was silent ends here, before
+                    # ``dest`` is emptied for this attempt.
+                    progress(0, size or total)
+                window_start, window_done = time.monotonic(), 0
+                oversized = False
                 done = 0
                 hasher = hashlib.sha256()
                 with open(dest, "wb") as out:
                     while True:
-                        chunk = response.read(1 << 16)
+                        # read1 returns what has arrived; read would wait for
+                        # all 64 KB, out of reach of Cancel and the speed check.
+                        chunk = response.read1(1 << 16)
                         if not chunk:
                             break
                         out.write(chunk)
                         hasher.update(chunk)
                         done += len(chunk)
+                        if size and done > size:
+                            oversized = True
+                            break
                         if progress is not None:
-                            progress(done, total)
-            if total and done != total:
+                            progress(done, size or total)
+                        now = time.monotonic()
+                        if now - window_start >= SLOW_AFTER_SECONDS:
+                            # Only the last window counts, so a fast start can't
+                            # hide a transfer that has slowed to a crawl.
+                            arrived = done - window_done
+                            if arrived < SLOW_AFTER_SECONDS * SLOWEST_BYTES_PER_SECOND:
+                                raise TooSlow(f"too slow: {arrived} bytes in {now - window_start:.0f} s")
+                            window_start, window_done = now, done
+            if total and done != total and not oversized:
                 raise OSError(f"incomplete download: got {done} of {total} bytes")
-            if sha256 and hasher.hexdigest() != sha256.lower():
+            if oversized or (sha256 and hasher.hexdigest() != sha256.lower()):
                 # A failed cleanup (an AV scanner holding the file) must not
                 # turn the mismatch into a retried network error.
                 try:
@@ -588,9 +594,28 @@ def download(url: str, dest: str, progress=None, attempts: int = DOWNLOAD_ATTEMP
                     logger.warning("could not delete mismatched download %s: %s", dest, error)
                 raise DigestMismatch(f"sha256 of {os.path.basename(dest)} does not match the release")
             return
-        except OSError as error:  # network / truncation — retry, then give up
+        except TooSlow:
+            raise
+        except (OSError, http.client.HTTPException, ValueError) as error:  # network / truncation: retry, then give up
             last_error = error
             logger.warning("download attempt %d/%d failed: %s", attempt, attempts, error)
+    raise last_error
+
+
+def download_asset(asset: dict, dest: str, progress=None) -> None:
+    """Download a release_asset() to ``dest`` from the first link that has it.
+
+    A link that is dead or serves another file is skipped for the next one, and
+    the last error is raised when none is left. A cancel from ``progress`` ends
+    it at once."""
+    last_error: Exception | None = None
+    for url in asset["urls"]:
+        try:
+            download(url, dest, progress, sha256=asset["sha256"], size=asset["size"])
+            return
+        except (OSError, http.client.HTTPException, ValueError, DigestMismatch) as error:
+            last_error = error
+            logger.warning("download from %s failed: %s", url, error)
     raise last_error
 
 
@@ -1419,12 +1444,12 @@ __all__ = [
     "snap_update_text",
     "update_hint",
     "asset_name",
-    "parse_sha256_digest",
     "release_asset",
     "DigestMismatch",
     "SwapFailed",
     "RelaunchFailed",
     "download",
+    "download_asset",
     "staging_path",
     "remove_file",
     "staging_writable",
